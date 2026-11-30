@@ -105,8 +105,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Headings with technical precision */
+/* Headings with technical precision matching the RIZMEC logo */
 h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-space), var(--font-inter), system-ui, sans-serif;
   letter-spacing: -0.025em;
 }
 
