@@ -14,10 +14,6 @@ export const headerLinks = [
     route: "/work",
   },
   {
-    label: "Leadership",
-    route: "/team",
-  },
-  {
     label: "About",
     route: "/about",
   },

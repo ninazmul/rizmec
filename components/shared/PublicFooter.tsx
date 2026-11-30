@@ -62,7 +62,7 @@ export default function PublicFooter() {
 
   const company = [
     { label: "About Rizmec", href: "/about" },
-    { label: "Founder & Leadership", href: "/team" },
+    { label: "Founder & Architect", href: "/p/ninazmul" },
     { label: "Selected Case Studies", href: "/work" },
     { label: "Project Inquiries", href: "/contact" },
     { label: "Client Portal", href: "/dashboard" },

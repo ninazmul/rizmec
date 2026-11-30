@@ -23,7 +23,6 @@ export default function PublicHeader() {
     { label: "Capabilities", href: "/services" },
     { label: "Products", href: "/products" },
     { label: "Engineering", href: "/work" },
-    { label: "Team", href: "/team" },
     { label: "About", href: "/about" },
   ];
 

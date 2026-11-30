@@ -25,7 +25,6 @@ import { TiltCard } from "@/components/ui/TiltCard";
 import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
 import { getServices } from "@/lib/actions/service.actions";
 import { getPublishedProjects } from "@/lib/actions/project.actions";
-import { getTeamMembers } from "@/lib/actions/team.actions";
 import { getTestimonials } from "@/lib/actions/testimonial.actions";
 import { getProducts } from "@/lib/actions/product.actions";
 import { TestimonialsMarquee } from "@/components/home/TestimonialsMarquee";
@@ -73,18 +72,16 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export default async function HomePage() {
-  const [servicesRes, projectsRes, teamRes, testimonialsRes, productsRes] =
+  const [servicesRes, projectsRes, testimonialsRes, productsRes] =
     await Promise.all([
       getServices({ published: true, limit: 6 }),
       getPublishedProjects({ featured: true, limit: 3 }),
-      getTeamMembers({ published: true, featured: true, limit: 4 }),
       getTestimonials({ published: true, featured: true, limit: 12 }),
       getProducts({ published: true, limit: 6 }),
     ]);
 
   const services = servicesRes.success ? servicesRes.data : [];
   const projects = projectsRes.success ? projectsRes.data : [];
-  const teamMembers = teamRes.success ? teamRes.data : [FOUNDER_INFO];
   const testimonials = testimonialsRes.success ? testimonialsRes.data : [];
   const products = productsRes.success ? productsRes.data : [];
 

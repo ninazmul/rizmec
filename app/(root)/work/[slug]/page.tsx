@@ -14,9 +14,11 @@ import {
   Calendar,
   Sparkles,
   CheckCircle2,
+  ShieldCheck,
 } from "lucide-react";
 import { getPublishedProjectBySlug } from "@/lib/actions/project.actions";
 import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
+import { FOUNDER_INFO } from "@/constants/verifiedData";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -378,39 +380,32 @@ export default async function ProjectDetailPage({ params }: Props) {
               </div>
             )}
 
-            {/* Engineering Squad */}
-            {project.teamMemberIds && project.teamMemberIds.length > 0 && (
-              <div className="p-6 rounded-2xl border border-white/10 bg-neutral-900/40 backdrop-blur-xl space-y-5">
-                <div className="flex items-center gap-2 text-xs font-mono text-neutral-400 uppercase tracking-widest">
-                  <Users className="w-3.5 h-3.5" />
-                  <span>Engineering Squad</span>
-                </div>
-                <div className="space-y-3">
-                  {project.teamMemberIds.map((m: any) => (
-                    <Link
-                      key={m._id || m.slug}
-                      href={`/p/${m.slug}`}
-                      className="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors group border border-transparent hover:border-white/10"
-                    >
-                      <img
-                        src={m.avatar || "/assets/images/rizmec-icon.png"}
-                        alt={m.name}
-                        className="w-9 h-9 rounded-full object-cover border border-white/10 group-hover:border-cyan-400/40 transition-all"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors truncate">
-                          {m.name}
-                        </div>
-                        <div className="text-[11px] font-mono text-neutral-500 truncate">
-                          {m.title}
-                        </div>
-                      </div>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-neutral-600 group-hover:text-cyan-400 ml-auto shrink-0 transition-colors" />
-                    </Link>
-                  ))}
-                </div>
+            {/* Architectural Direction */}
+            <div className="p-6 rounded-2xl border border-white/10 bg-neutral-900/40 backdrop-blur-xl space-y-4">
+              <div className="flex items-center gap-2 text-xs font-mono text-neutral-400 uppercase tracking-widest">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Architectural Direction</span>
               </div>
-            )}
+              <Link
+                href={`/p/${FOUNDER_INFO.slug}`}
+                className="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors group border border-transparent hover:border-white/10"
+              >
+                <img
+                  src={FOUNDER_INFO.avatar}
+                  alt={FOUNDER_INFO.name}
+                  className="w-10 h-10 rounded-full object-cover border border-white/10 group-hover:border-emerald-400/40 transition-all"
+                />
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors truncate">
+                    {FOUNDER_INFO.name}
+                  </div>
+                  <div className="text-[11px] font-mono text-neutral-500 truncate">
+                    {FOUNDER_INFO.title}
+                  </div>
+                </div>
+                <ArrowUpRight className="w-3.5 h-3.5 text-neutral-600 group-hover:text-cyan-400 ml-auto shrink-0 transition-colors" />
+              </Link>
+            </div>
 
             {/* Technologies */}
             {project.technologies && project.technologies.length > 0 && (
