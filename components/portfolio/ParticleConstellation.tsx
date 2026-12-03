@@ -12,8 +12,8 @@ interface ParticleConstellationProps {
 export function ParticleConstellation({
   theme = "obsidian",
   className = "",
-  speed = 0.6,
-  quantity = 60,
+  speed = 0.55,
+  quantity = 55,
 }: ParticleConstellationProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -23,21 +23,30 @@ export function ParticleConstellation({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobileViewport = window.innerWidth < 768;
 
-    const handleResize = () => {
+    let animationFrameId = 0;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    const setupCanvasSize = () => {
       if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    window.addEventListener("resize", handleResize);
+    setupCanvasSize();
+    window.addEventListener("resize", setupCanvasSize);
 
-    // Color based on theme
-    let nodeColor = "rgba(255, 255, 255, ";
-    let lineColor = "rgba(255, 255, 255, ";
+    let nodeColor = "rgba(226, 232, 240, ";
+    let lineColor = "rgba(148, 163, 184, ";
     if (theme === "emerald") {
       nodeColor = "rgba(52, 211, 153, ";
       lineColor = "rgba(16, 185, 129, ";
@@ -45,11 +54,10 @@ export function ParticleConstellation({
       nodeColor = "rgba(56, 189, 248, ";
       lineColor = "rgba(14, 165, 233, ";
     } else if (theme === "cyber") {
-      nodeColor = "rgba(168, 85, 247, ";
+      nodeColor = "rgba(192, 132, 252, ";
       lineColor = "rgba(236, 72, 153, ";
     }
 
-    // Interactive mouse coordinates
     const mouse = { x: -1000, y: -1000, radius: 140 };
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -62,10 +70,11 @@ export function ParticleConstellation({
       mouse.y = -1000;
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseout", handleMouseLeave);
+    if (!isMobileViewport) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+      window.addEventListener("mouseout", handleMouseLeave);
+    }
 
-    // Particle nodes
     class Particle {
       x: number;
       y: number;
@@ -79,11 +88,13 @@ export function ParticleConstellation({
         this.y = Math.random() * height;
         this.vx = (Math.random() - 0.5) * speed;
         this.vy = (Math.random() - 0.5) * speed;
-        this.size = Math.random() * 2 + 1;
-        this.baseAlpha = Math.random() * 0.4 + 0.2;
+        this.size = Math.random() * 1.8 + 0.8;
+        this.baseAlpha = Math.random() * 0.35 + 0.15;
       }
 
       update() {
+        if (prefersReducedMotion) return;
+
         this.x += this.vx;
         this.y += this.vy;
 
@@ -92,16 +103,15 @@ export function ParticleConstellation({
         if (this.y < 0) this.y = height;
         if (this.y > height) this.y = 0;
 
-        // Interaction with mouse
-        const dx = mouse.x - this.x;
-        const dy = mouse.y - this.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < mouse.radius) {
-          const force = (mouse.radius - dist) / mouse.radius;
-          const fx = (dx / dist) * force * 1.5;
-          const fy = (dy / dist) * force * 1.5;
-          this.x -= fx;
-          this.y -= fy;
+        if (!isMobileViewport) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist > 0 && dist < mouse.radius) {
+            const force = (mouse.radius - dist) / mouse.radius;
+            this.x -= (dx / dist) * force * 1.4;
+            this.y -= (dy / dist) * force * 1.4;
+          }
         }
       }
 
@@ -114,11 +124,11 @@ export function ParticleConstellation({
       }
     }
 
-    const particles: Particle[] = [];
-    const count = Math.min(quantity, Math.floor((width * height) / 18000));
-    for (let i = 0; i < count; i++) {
-      particles.push(new Particle());
-    }
+    const maxParticles = isMobileViewport ? Math.min(22, quantity) : quantity;
+    const count = Math.max(12, Math.min(maxParticles, Math.floor((width * height) / 22000)));
+    const particles: Particle[] = Array.from({ length: count }, () => new Particle());
+
+    const connectDistance = isMobileViewport ? 85 : 115;
 
     const connectLines = () => {
       for (let i = 0; i < particles.length; i++) {
@@ -127,10 +137,10 @@ export function ParticleConstellation({
           const dy = particles[i].y - particles[j].y;
           const dist = Math.sqrt(dx * dx + dy * dy);
 
-          if (dist < 110) {
-            const alpha = (1 - dist / 110) * 0.18;
+          if (dist < connectDistance) {
+            const alpha = (1 - dist / connectDistance) * 0.16;
             ctx.strokeStyle = `${lineColor}${alpha})`;
-            ctx.lineWidth = 0.8;
+            ctx.lineWidth = 0.75;
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
@@ -140,31 +150,39 @@ export function ParticleConstellation({
       }
     };
 
-    const animate = () => {
+    const renderFrame = () => {
       ctx.clearRect(0, 0, width, height);
-
       for (let i = 0; i < particles.length; i++) {
         particles[i].update();
         particles[i].draw();
       }
-
       connectLines();
-      animationFrameId = requestAnimationFrame(animate);
     };
 
-    animate();
+    if (prefersReducedMotion) {
+      renderFrame();
+    } else {
+      const animate = () => {
+        renderFrame();
+        animationFrameId = requestAnimationFrame(animate);
+      };
+      animate();
+    }
 
     return () => {
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseout", handleMouseLeave);
-      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("resize", setupCanvasSize);
+      if (!isMobileViewport) {
+        window.removeEventListener("mousemove", handleMouseMove);
+        window.removeEventListener("mouseout", handleMouseLeave);
+      }
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, [theme, speed, quantity]);
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className={`fixed inset-0 pointer-events-none z-0 ${className}`}
     />
   );

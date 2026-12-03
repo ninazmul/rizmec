@@ -12,15 +12,21 @@ import {
   ExternalLink,
   Sparkles,
   ShieldCheck,
+  Printer,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { getResumeDownloadUrl } from "@/lib/utils";
+import { getPortfolioTheme } from "./portfolioTheme";
 
 // Social icon helpers
 const GithubIcon = ({ className }: { className?: string }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-    <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
+    <path
+      fillRule="evenodd"
+      d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+      clipRule="evenodd"
+    />
   </svg>
 );
 const LinkedinIcon = ({ className }: { className?: string }) => (
@@ -37,12 +43,20 @@ const TwitterXIcon = ({ className }: { className?: string }) => (
 interface PortfolioHero3DProps {
   member: any;
   theme?: string;
+  projectsCount?: number;
   onPrintResume?: () => void;
 }
 
-export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: PortfolioHero3DProps) {
+export function PortfolioHero3D({
+  member,
+  theme = "obsidian",
+  projectsCount = 0,
+  onPrintResume,
+}: PortfolioHero3DProps) {
   const [copied, setCopied] = useState(false);
   const [localTime, setLocalTime] = useState("");
+
+  const tokens = getPortfolioTheme(theme);
 
   useEffect(() => {
     const updateClock = () => {
@@ -80,86 +94,102 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
 
   const calendlyUrl = member.contactInfo?.calendlyUrl;
 
-  return (
-    <div id="overview" className="relative pt-12 pb-16 md:pt-20 md:pb-24">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 md:gap-14 items-center">
-        {/* 3D Holographic Avatar Card */}
-        <div className="lg:col-span-5 flex justify-center lg:justify-start">
-          <div className="w-full max-w-sm relative perspective-2000">
-            {/* Background Animated Gradient Halo (Homepage style) */}
-            <div className="absolute -inset-2 rounded-3xl bg-gradient-to-r from-cyan-500/20 via-purple-500/15 to-emerald-500/20 blur-2xl opacity-60 pointer-events-none" />
+  const telemetryStats = [
+    { label: "Projects", value: projectsCount },
+    { label: "Core Skills", value: member.skills?.length || 0 },
+    { label: "Experience", value: member.experience?.length || 0 },
+    { label: "Certifications", value: member.certifications?.length || 0 },
+  ].filter((stat) => stat.value > 0);
 
-            {/* Floating Top Badge overlay with 3D elevation */}
+  return (
+    <section id="overview" className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-24">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        {/* 3D Holographic Avatar Stage */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+          className="lg:col-span-5 flex justify-center lg:justify-start"
+        >
+          <div className="w-full max-w-[340px] sm:max-w-sm relative perspective-2000">
+            {/* Animated Spatial Halo */}
+            <div
+              className={`absolute -inset-3 rounded-3xl bg-gradient-to-r ${tokens.haloGradient} blur-2xl opacity-70 pointer-events-none`}
+            />
+
+            {/* Floating Top Badge (inset cleanly on small viewports to prevent overflow) */}
             <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -top-3.5 -right-2 sm:-right-3 z-40 px-3.5 py-1.5 rounded-xl border border-white/25 bg-[#121218]/95 backdrop-blur-md shadow-2xl flex items-center gap-2 pointer-events-none border-glow w-fit"
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute -top-3 right-2 sm:-right-3 z-40 px-3 py-1.5 rounded-xl border border-white/25 bg-neutral-950/95 backdrop-blur-md shadow-2xl flex items-center gap-2 pointer-events-none border-glow w-fit"
             >
               <Sparkles
                 className="w-3.5 h-3.5 text-amber-300 animate-spin"
-                style={{ animationDuration: "6s" }}
+                style={{ animationDuration: "8s" }}
               />
               <span className="text-[10px] font-bold text-white uppercase tracking-wider font-mono">
                 {member.title ? member.title.split(" ")[0] : "Architect"} Dossier
               </span>
             </motion.div>
 
-            {/* Floating Bottom Badge with inverse float */}
+            {/* Floating Bottom Badge */}
             <motion.div
-              animate={{ y: [0, 6, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-              className="absolute -bottom-3.5 -left-2 sm:-left-3 z-40 px-3 py-1 rounded-xl border border-emerald-500/30 bg-black/90 backdrop-blur-md shadow-xl flex items-center gap-1.5 pointer-events-none"
+              animate={{ y: [0, 5, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
+              className="absolute -bottom-3 left-2 sm:-left-3 z-40 px-3 py-1.5 rounded-xl border border-emerald-500/35 bg-neutral-950/95 backdrop-blur-md shadow-xl flex items-center gap-1.5 pointer-events-none"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-[9px] font-mono font-semibold text-emerald-300 tracking-wider uppercase">
+              <span className="text-[10px] font-mono font-semibold text-emerald-300 tracking-wider uppercase">
                 Verified Credentials
               </span>
             </motion.div>
 
             <TiltCard
-              maxTilt={12}
-              glareOpacity={0.25}
-              glowColor="rgba(56, 189, 248, 0.25)"
+              maxTilt={11}
+              glareOpacity={0.26}
+              glowColor={tokens.glowRgba}
               className="w-full"
             >
-              <div className="relative p-3 rounded-3xl bg-neutral-900/80 border border-white/15 backdrop-blur-2xl shadow-2xl overflow-hidden group">
-                {/* Ambient Glow Orbs inside Card (Homepage style) */}
+              <div className="relative p-3 sm:p-3.5 rounded-3xl bg-neutral-900/75 border border-white/15 backdrop-blur-2xl shadow-[0_24px_64px_-15px_rgba(0,0,0,0.85)] overflow-hidden group">
+                {/* Ambient Corner Orbs */}
                 <div className="absolute -top-20 -right-20 w-48 h-48 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/25 transition-colors duration-500" />
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/25 transition-colors duration-500" />
 
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-neutral-950 border border-white/10 shadow-inner">
+                {/* 3D Framed Portrait Viewport */}
+                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-neutral-950 border border-white/15 shadow-inner translate-z-10">
                   <img
                     src={member.avatar || "/assets/images/placeholder.webp"}
                     alt={member.name}
-                    className="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                    className="w-full h-full object-cover md:grayscale md:contrast-125 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
                   />
 
-                  {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-transparent to-transparent opacity-60" />
+                  {/* Subtle HUD Grid & Gradient Overlay */}
+                  <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/15 to-transparent opacity-75" />
 
-                  {/* Availability Badge floating inside card */}
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-2 rounded-xl bg-black/75 backdrop-blur-md border border-white/10 text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="relative flex h-2.5 w-2.5">
+                  {/* Availability Pill inside Frame */}
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-2 rounded-xl bg-black/80 backdrop-blur-md border border-white/10 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="relative flex h-2.5 w-2.5 shrink-0">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
                       </span>
-                      <span className="text-[11px] font-mono font-medium text-emerald-300">
+                      <span className="text-[11px] font-mono font-medium text-emerald-300 truncate">
                         {availabilityLabel}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Card Sub-Bar */}
-                <div className="pt-3 px-1 flex items-center justify-between text-xs text-neutral-400 font-mono">
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>{member.location || "Global / Remote"}</span>
+                {/* Telemetry Sub-Bar */}
+                <div className="pt-3.5 pb-1 px-1.5 flex items-center justify-between gap-2 text-xs text-neutral-400 font-mono">
+                  <span className="flex items-center gap-1.5 min-w-0 truncate">
+                    <MapPin className={`w-3.5 h-3.5 shrink-0 ${tokens.accentText}`} />
+                    <span className="truncate">{member.location || "Global / Remote"}</span>
                   </span>
                   {localTime && (
-                    <span className="flex items-center gap-1.5 text-[11px] text-neutral-500">
-                      <Clock className="w-3 h-3" />
+                    <span className="flex items-center gap-1.5 text-[11px] text-neutral-400 shrink-0 tabular-nums">
+                      <Clock className="w-3 h-3 text-neutral-500" />
                       <span>{localTime}</span>
                     </span>
                   )}
@@ -167,39 +197,63 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
               </div>
             </TiltCard>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Hero Narrative & Resume Actions */}
-        <div className="lg:col-span-7 space-y-6 text-left">
+        {/* Hero Narrative & Actions */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
+          className="lg:col-span-7 space-y-6 text-left"
+        >
           {/* Status & Handle Pill */}
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.04] font-mono text-xs text-neutral-300">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+          <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-md font-mono text-[11px] sm:text-xs text-neutral-300 max-w-full">
+            <span className={`w-2 h-2 rounded-full ${tokens.accentDot} animate-pulse shrink-0`} />
             <span className="font-semibold text-white">/p/{member.slug}</span>
-            <span className="text-neutral-600">|</span>
-            <span className="text-neutral-400">Verified Technical Portfolio</span>
+            <span className="text-neutral-600 hidden sm:inline">|</span>
+            <span className="text-neutral-400 hidden sm:inline">Verified Technical Portfolio</span>
           </div>
 
           <div className="space-y-3">
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-chrome leading-[1.05]">
               {member.name}
             </h1>
-            <p className="text-xl sm:text-2xl font-light text-neutral-300">
+            <p className={`text-lg sm:text-2xl font-medium ${tokens.accentTextSoft}`}>
               {member.title}
             </p>
           </div>
 
-          <p className="text-sm sm:text-base text-neutral-400 leading-relaxed font-light max-w-2xl">
+          <p className="text-sm sm:text-base text-neutral-300/90 leading-relaxed font-light max-w-2xl">
             {member.tagline || member.bio}
           </p>
 
-          {/* Social Profiles & Quick Contact Bar */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          {/* Verified Portfolio Telemetry Strip */}
+          {telemetryStats.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
+              {telemetryStats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="px-3.5 py-2.5 rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md flex flex-col justify-between"
+                >
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                    {stat.label}
+                  </span>
+                  <span className="text-lg sm:text-xl font-black font-mono text-white mt-0.5 tabular-nums">
+                    {String(stat.value).padStart(2, "0")}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Social Profiles & Quick Share */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
             {member.socialLinks?.github && (
               <a
                 href={member.socialLinks.github}
                 target="_blank"
                 rel="noreferrer"
-                className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                className="w-11 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
                 aria-label="GitHub Profile"
               >
                 <GithubIcon className="w-4 h-4" />
@@ -210,7 +264,7 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
                 href={member.socialLinks.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                className="w-11 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
                 aria-label="LinkedIn Profile"
               >
                 <LinkedinIcon className="w-4 h-4" />
@@ -221,7 +275,7 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
                 href={member.socialLinks.twitter}
                 target="_blank"
                 rel="noreferrer"
-                className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                className="w-11 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
                 aria-label="Twitter/X Profile"
               >
                 <TwitterXIcon className="w-4 h-4" />
@@ -232,7 +286,7 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
                 href={member.socialLinks.website}
                 target="_blank"
                 rel="noreferrer"
-                className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                className="w-11 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
                 aria-label="Personal Website"
               >
                 <ExternalLink className="w-4 h-4" />
@@ -240,8 +294,9 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
             )}
 
             <button
+              type="button"
               onClick={handleCopy}
-              className="px-3.5 h-10 rounded-xl border border-white/10 bg-white/[0.03] flex items-center gap-2 text-xs font-mono text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+              className="px-4 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center gap-2 text-xs font-mono text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
               title="Copy public portfolio link"
             >
               {copied ? (
@@ -252,15 +307,16 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
               ) : (
                 <>
                   <Share2 className="w-3.5 h-3.5" />
-                  <span>Share</span>
+                  <span>Share Link</span>
                 </>
               )}
             </button>
           </div>
 
-          {/* Action CTAs: Resume Print/Download & Direct Engage */}
-          <div className="flex flex-wrap items-center gap-4 pt-4">
+          {/* Primary Action CTAs (Full width on small mobile for effortless touch) */}
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
             <button
+              type="button"
               onClick={() => {
                 const downloadUrl = getResumeDownloadUrl(member.resumeUrl);
                 if (downloadUrl) {
@@ -272,12 +328,13 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
                   document.body.appendChild(link);
                   link.click();
                   document.body.removeChild(link);
+                } else if (onPrintResume) {
+                  onPrintResume();
                 } else {
-                  if (onPrintResume) onPrintResume();
-                  else window.print();
+                  window.print();
                 }
               }}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-white text-black font-mono text-xs font-bold uppercase tracking-wider hover:bg-neutral-200 transition-all shadow-lg hover:shadow-white/10"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-white text-black font-mono text-xs font-bold uppercase tracking-wider hover:bg-neutral-200 transition-all btn-shimmer btn-glow"
               title={member.resumeUrl ? "Download PDF Resume" : "Print ATS Resume"}
             >
               <Download className="w-4 h-4" />
@@ -286,13 +343,15 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
 
             {member.resumeUrl && (
               <button
+                type="button"
                 onClick={() => {
                   if (onPrintResume) onPrintResume();
                   else window.print();
                 }}
-                className="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl border border-white/10 bg-white/[0.03] text-neutral-400 font-mono text-xs hover:text-white hover:border-white/20 transition-all"
+                className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-white/15 bg-white/[0.04] text-neutral-300 font-mono text-xs hover:text-white hover:border-white/30 transition-all"
                 title="Print clean ATS formatted resume"
               >
+                <Printer className="w-3.5 h-3.5" />
                 <span>ATS Print</span>
               </button>
             )}
@@ -302,23 +361,23 @@ export function PortfolioHero3D({ member, theme = "obsidian", onPrintResume }: P
                 href={calendlyUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/20 bg-neutral-900/60 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/20 bg-neutral-900/70 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline"
               >
-                <Calendar className="w-4 h-4 text-cyan-400" />
+                <Calendar className={`w-4 h-4 ${tokens.accentText}`} />
                 <span>Book a Call</span>
               </a>
             ) : (
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/20 bg-neutral-900/60 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/20 bg-neutral-900/70 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline"
               >
-                <Mail className="w-4 h-4 text-cyan-400" />
+                <Mail className={`w-4 h-4 ${tokens.accentText}`} />
                 <span>Contact Direct</span>
               </a>
             )}
           </div>
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </section>
   );
 }

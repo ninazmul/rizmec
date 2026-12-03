@@ -95,6 +95,7 @@
 
 html {
   color-scheme: dark light;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -109,6 +110,15 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-space), var(--font-inter), system-ui, sans-serif;
   letter-spacing: -0.025em;
+}
+
+/* Hide scrollbar utility for horizontal pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Custom Sleek Scrollbar */

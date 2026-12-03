@@ -10,6 +10,7 @@ import { DirectContactSection } from "./DirectContactSection";
 import { ParticleConstellation } from "./ParticleConstellation";
 import { ResumePrintView } from "./ResumePrintView";
 import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
+import { getPortfolioTheme } from "./portfolioTheme";
 
 interface PortfolioPublicViewProps {
   member: any;
@@ -19,6 +20,8 @@ interface PortfolioPublicViewProps {
 export function PortfolioPublicView({ member, assignedProjects = [] }: PortfolioPublicViewProps) {
   const initialTheme = member.themeConfig?.preset || "obsidian";
   const [theme, setTheme] = useState<string>(initialTheme);
+
+  const tokens = getPortfolioTheme(theme);
 
   // Combine customProjects with any assigned projects if available
   const allProjects = [
@@ -60,29 +63,30 @@ export function PortfolioPublicView({ member, assignedProjects = [] }: Portfolio
     }
   };
 
-  // Theme styling configurations
-  const themeBackgroundMap: Record<string, string> = {
-    obsidian: "bg-[#09090b] text-neutral-100",
-    sapphire: "bg-[#050b14] text-sky-50",
-    emerald: "bg-[#05110d] text-emerald-50",
-    cyber: "bg-[#0d0714] text-purple-50",
-  };
-
-  const currentBg = themeBackgroundMap[theme] || themeBackgroundMap.obsidian;
-
   return (
-    <div className={`min-h-screen ${currentBg} selection:bg-white selection:text-black relative transition-colors duration-500 overflow-hidden pt-12`}>
-      {/* 3D Cyber Glow Mesh (Homepage style spatial depth) */}
-      <div className="no-print">
+    <div
+      className={`min-h-screen ${tokens.pageBg} selection:bg-white selection:text-black relative transition-colors duration-500 overflow-x-clip`}
+    >
+      {/* 3D Perspective Grid & Ambient Depth Backdrop */}
+      <div className="no-print fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundSize: "48px 48px",
+            backgroundImage: `linear-gradient(to right, ${tokens.gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${tokens.gridColor} 1px, transparent 1px)`,
+            maskImage: "radial-gradient(ellipse 80% 60% at 50% 15%, #000 40%, transparent 100%)",
+            WebkitMaskImage: "radial-gradient(ellipse 80% 60% at 50% 15%, #000 40%, transparent 100%)",
+          }}
+        />
         <CyberGlowMesh intensity="low" />
       </div>
 
-      {/* 3D Particle Constellation (disabled during print) */}
+      {/* Interactive 3D Particle Constellation */}
       <div className="no-print">
         <ParticleConstellation theme={theme} />
       </div>
 
-      {/* Floating Unbranded Navigation */}
+      {/* Floating Glassmorphic HUD Navigation */}
       <div className="no-print">
         <PortfolioNav
           name={member.name}
@@ -93,22 +97,23 @@ export function PortfolioPublicView({ member, assignedProjects = [] }: Portfolio
         />
       </div>
 
-      {/* Main Container */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 relative z-10 no-print">
-        {/* Hero Section */}
-        <PortfolioHero3D member={member} theme={theme} onPrintResume={handlePrint} />
+      {/* Main Content Stage */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16 relative z-10 no-print">
+        <PortfolioHero3D
+          member={member}
+          theme={theme}
+          projectsCount={allProjects.length}
+          onPrintResume={handlePrint}
+        />
 
-        {/* Tech Mastery & Specializations */}
         <TechMasteryMatrix
           skills={member.skills || []}
           technologies={member.technologies || []}
           theme={theme}
         />
 
-        {/* 3D Project Showcase */}
         <ProjectShowcase3D projects={allProjects} theme={theme} />
 
-        {/* Career Timeline, Education & Credentials */}
         <CareerTimeline
           experience={member.experience || []}
           education={member.education || []}
@@ -117,7 +122,6 @@ export function PortfolioPublicView({ member, assignedProjects = [] }: Portfolio
           theme={theme}
         />
 
-        {/* Personalized Direct Contact Channels */}
         <DirectContactSection
           memberId={member._id}
           name={member.name}
@@ -125,9 +129,11 @@ export function PortfolioPublicView({ member, assignedProjects = [] }: Portfolio
           theme={theme}
         />
 
-        {/* Footer with Rizmec Reference */}
-        <footer className="py-12 border-t border-white/10 text-center font-mono text-xs text-neutral-500 space-y-3">
-          <p className="text-neutral-400">&copy; {new Date().getFullYear()} {member.name}. All rights reserved.</p>
+        {/* Footer */}
+        <footer className="py-10 sm:py-12 border-t border-white/10 text-center font-mono text-xs text-neutral-500 space-y-3">
+          <p className="text-neutral-400">
+            &copy; {new Date().getFullYear()} {member.name}. All rights reserved.
+          </p>
           <div className="flex items-center justify-center gap-2 text-[11px] text-neutral-500">
             <span>Powered by</span>
             <a
@@ -136,7 +142,7 @@ export function PortfolioPublicView({ member, assignedProjects = [] }: Portfolio
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 font-bold tracking-wider text-neutral-300 hover:text-white transition-colors"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              <span className={`w-1.5 h-1.5 rounded-full ${tokens.accentDot} animate-pulse`} />
               <span>RIZMEC</span>
             </a>
             <span className="text-neutral-600">&bull;</span>
