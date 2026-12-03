@@ -27,6 +27,8 @@ import { getMyProfile, updateMyProfile, checkSlugAvailable } from "@/lib/actions
 import { getResumeDownloadUrl, isValidResumeUrl } from "@/lib/utils";
 import ImageUploader from "@/components/shared/ImageUploader";
 
+type CareerListKey = "experience" | "education" | "certifications";
+
 function reorderItems<T>(items: T[], fromIndex: number, toIndex: number): T[] {
   const reordered = [...items];
   const [item] = reordered.splice(fromIndex, 1);
@@ -43,7 +45,11 @@ export default function MemberProfileDashboardPage() {
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [slugStatus, setSlugStatus] = useState<{ available?: boolean; error?: string }>({});
   const [draggedItem, setDraggedItem] = useState<{
-    list: "experience" | "education";
+    list: CareerListKey;
+    index: number;
+  } | null>(null);
+  const [dragOverItem, setDragOverItem] = useState<{
+    list: CareerListKey;
     index: number;
   } | null>(null);
 
@@ -185,6 +191,7 @@ export default function MemberProfileDashboardPage() {
       setSaving(false);
       return;
     }
+    setSaving(true);
     setError("");
     setSuccess(false);
 
@@ -308,28 +315,26 @@ export default function MemberProfileDashboardPage() {
     setForm({ ...form, education: form.education.filter((_, i) => i !== index) });
   };
 
-  const handleCareerItemDrop = (
-    list: "experience" | "education",
+  const handleCareerItemDrop = <K extends CareerListKey>(
+    list: K,
     targetIndex: number,
     event: React.DragEvent<HTMLDivElement>,
   ) => {
     event.preventDefault();
     if (!draggedItem || draggedItem.list !== list) return;
 
-    setForm((current) => {
-      if (list === "experience") {
-        return {
-          ...current,
-          experience: reorderItems(current.experience, draggedItem.index, targetIndex),
-        };
-      }
-
-      return {
+    if (draggedItem.index !== targetIndex) {
+      setForm((current) => ({
         ...current,
-        education: reorderItems(current.education, draggedItem.index, targetIndex),
-      };
-    });
+        [list]: reorderItems<(typeof current)[K][number]>(
+          current[list],
+          draggedItem.index,
+          targetIndex,
+        ),
+      }));
+    }
     setDraggedItem(null);
+    setDragOverItem(null);
   };
 
   const addCertification = () => {
@@ -1151,65 +1156,132 @@ export default function MemberProfileDashboardPage() {
             {/* Certifications */}
             <div className="p-7 rounded-3xl border border-white/10 bg-neutral-950 space-y-4">
               <div className="flex items-center justify-between">
-                <h4 className="text-sm font-bold text-white font-mono uppercase">Verified Certifications</h4>
+                <div>
+                  <h4 className="text-sm font-bold text-white font-mono uppercase">Verified Certifications</h4>
+                  <p className="mt-1 text-xs text-neutral-500">Drag the handles to organize the serial order.</p>
+                </div>
                 <button
                   type="button"
                   onClick={addCertification}
-                  className="text-xs font-mono text-cyan-400 hover:underline"
+                  className="text-xs font-mono text-cyan-400 hover:underline shrink-0"
                 >
                   + Add Cert
                 </button>
               </div>
 
               <div className="space-y-3">
-                {form.certifications.map((cert, idx) => (
-                  <div key={idx} className="p-3 rounded-xl border border-white/10 bg-neutral-900/50 space-y-2">
-                    <div className="flex justify-between items-center gap-2">
-                      <input
-                        type="text"
-                        value={cert.name}
-                        onChange={(e) => {
-                          const updated = [...form.certifications];
-                          updated[idx].name = e.target.value;
-                          setForm({ ...form, certifications: updated });
-                        }}
-                        placeholder="Certification Name"
-                        className="w-full px-2.5 py-1.5 bg-neutral-950 border border-white/10 rounded text-xs text-white"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeCertification(idx)}
-                        className="p-1 text-neutral-500 hover:text-rose-400"
+                {form.certifications.map((cert, idx) => {
+                  const isDragged = draggedItem?.list === "certifications" && draggedItem.index === idx;
+                  const isDropTarget =
+                    draggedItem?.list === "certifications" &&
+                    draggedItem.index !== idx &&
+                    dragOverItem?.list === "certifications" &&
+                    dragOverItem.index === idx;
+
+                  return (
+                    <div
+                      key={idx}
+                      onDragOver={(event) => {
+                        if (draggedItem?.list === "certifications") {
+                          event.preventDefault();
+                          event.dataTransfer.dropEffect = "move";
+                          if (dragOverItem?.list !== "certifications" || dragOverItem.index !== idx) {
+                            setDragOverItem({ list: "certifications", index: idx });
+                          }
+                        }
+                      }}
+                      onDragLeave={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                          if (dragOverItem?.list === "certifications" && dragOverItem.index === idx) {
+                            setDragOverItem(null);
+                          }
+                        }
+                      }}
+                      onDrop={(event) => handleCareerItemDrop("certifications", idx, event)}
+                      className={`p-3 rounded-xl border bg-neutral-900/50 space-y-2 transition-colors ${
+                        isDragged
+                          ? "border-cyan-400/60 opacity-50"
+                          : isDropTarget
+                            ? "border-cyan-400 bg-cyan-500/10"
+                            : "border-white/10"
+                      }`}
+                    >
+                      <div className="flex justify-between items-center gap-2">
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                          <button
+                            type="button"
+                            draggable
+                            onDragStart={(event) => {
+                              event.dataTransfer.effectAllowed = "move";
+                              event.dataTransfer.setData("text/plain", String(idx));
+                              setDraggedItem({ list: "certifications", index: idx });
+                            }}
+                            onDragEnd={() => {
+                              setDraggedItem(null);
+                              setDragOverItem(null);
+                            }}
+                            aria-label={`Reorder certification ${idx + 1}`}
+                            title="Drag to reorder"
+                            className="shrink-0 cursor-grab touch-none text-neutral-500 hover:text-cyan-300 active:cursor-grabbing"
+                          >
+                            <GripVertical className="w-4 h-4" />
+                          </button>
+                          <span className="w-6 shrink-0 text-center font-mono text-[10px] text-cyan-400">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <input
+                            type="text"
+                            value={cert.name}
+                            onChange={(e) => {
+                              const updated = [...form.certifications];
+                              updated[idx] = { ...updated[idx], name: e.target.value };
+                              setForm({ ...form, certifications: updated });
+                            }}
+                            placeholder="Certification Name"
+                            className={`w-full min-w-0 px-2.5 py-1.5 bg-neutral-950 border border-white/10 rounded text-xs text-white ${
+                              draggedItem?.list === "certifications" ? "pointer-events-none" : ""
+                            }`}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeCertification(idx)}
+                          className="p-1 text-neutral-500 hover:text-rose-400 shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div
+                        className={`grid grid-cols-2 gap-2 ${
+                          draggedItem?.list === "certifications" ? "pointer-events-none" : ""
+                        }`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                        <input
+                          type="text"
+                          value={cert.issuer}
+                          onChange={(e) => {
+                            const updated = [...form.certifications];
+                            updated[idx] = { ...updated[idx], issuer: e.target.value };
+                            setForm({ ...form, certifications: updated });
+                          }}
+                          placeholder="Issuer (AWS, CNCF)"
+                          className="px-2.5 py-1.5 bg-neutral-950 border border-white/10 rounded text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={cert.year}
+                          onChange={(e) => {
+                            const updated = [...form.certifications];
+                            updated[idx] = { ...updated[idx], year: e.target.value };
+                            setForm({ ...form, certifications: updated });
+                          }}
+                          placeholder="Year"
+                          className="px-2.5 py-1.5 bg-neutral-950 border border-white/10 rounded text-xs text-white font-mono"
+                        />
+                      </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        value={cert.issuer}
-                        onChange={(e) => {
-                          const updated = [...form.certifications];
-                          updated[idx].issuer = e.target.value;
-                          setForm({ ...form, certifications: updated });
-                        }}
-                        placeholder="Issuer (AWS, CNCF)"
-                        className="px-2.5 py-1.5 bg-neutral-950 border border-white/10 rounded text-xs text-white"
-                      />
-                      <input
-                        type="text"
-                        value={cert.year}
-                        onChange={(e) => {
-                          const updated = [...form.certifications];
-                          updated[idx].year = e.target.value;
-                          setForm({ ...form, certifications: updated });
-                        }}
-                        placeholder="Year"
-                        className="px-2.5 py-1.5 bg-neutral-950 border border-white/10 rounded text-xs text-white font-mono"
-                      />
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

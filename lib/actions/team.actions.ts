@@ -109,6 +109,7 @@ export async function updateTeamMember(id: string, data: Partial<ITeamMember>) {
     const updated = await TeamMember.findByIdAndUpdate(id, { $set: data }, { new: true }).lean();
     revalidatePath("/team");
     revalidatePath(`/p/${updated?.slug}`);
+    revalidatePath("/p/[slug]", "page");
     revalidatePath("/");
     return { success: true, data: JSON.parse(JSON.stringify(updated)) };
   } catch (error: any) {
@@ -305,6 +306,7 @@ export async function updateMyProfile(data: {
 
     revalidatePath("/team");
     revalidatePath(`/p/${member.slug}`);
+    revalidatePath("/p/[slug]", "page");
     return { success: true, data: JSON.parse(JSON.stringify(member)) };
   } catch (error: any) {
     console.error("Error updating personal profile:", error);
