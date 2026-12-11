@@ -73,7 +73,7 @@ export function ResumePrintView({ member, projects = [] }: ResumePrintViewProps)
           body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .portfolio-dossier > .no-print, canvas, .no-print, footer { display: none !important; }
           .print-resume-shell { display: block !important; width: 100% !important; color: #292929 !important; background: #fff !important; }
-          .print-resume { width: 100%; margin: 0 auto; color: #292929; font-family: Arial, Helvetica, sans-serif; font-size: 9.25pt; line-height: 1.34; }
+          .print-resume { width: 100%; margin: 0 auto; color: #292929; font-family: var(--font-inter), Arial, Helvetica, sans-serif; font-size: 9.25pt; line-height: 1.34; font-kerning: normal; font-feature-settings: "kern" 1, "liga" 1; }
           .resume-header { text-align: center; margin: 0 0 12pt; }
           .resume-name { margin: 0 0 2pt; color: #19395f; font-size: 21pt; line-height: 1.12; font-weight: 700; letter-spacing: .1pt; }
           .resume-headline { margin: 0; font-size: 10.5pt; line-height: 1.35; font-weight: 700; color: #333; }
