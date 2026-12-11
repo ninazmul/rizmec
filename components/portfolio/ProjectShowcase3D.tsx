@@ -49,6 +49,16 @@ function formatMetricText(metric: any): string {
   return String(metric);
 }
 
+function getProjectDomain(project: ProjectItem) {
+  const text = `${project.title} ${project.description || ""} ${(project.technologies || []).join(" ")}`.toLowerCase();
+  if (/workflow|automation|n8n|make\.com/.test(text)) return "Workflow Automation";
+  if (/erp|lms|cms|platform|rbac/.test(text)) return "Business Platform";
+  if (/rag|ai|llm|assistant/.test(text)) return "AI / Data System";
+  if (/commerce|shop|store|payment/.test(text)) return "Commerce";
+  if (/media|video|youtube|content/.test(text)) return "Media System";
+  return "Production Build";
+}
+
 export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: ProjectShowcase3DProps) {
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -110,7 +120,7 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
               glowColor={tokens.glowRgba}
               className="w-full h-full"
             >
-              <div className="relative h-full p-5 sm:p-7 rounded-3xl border border-white/10 bg-neutral-900/65 backdrop-blur-2xl hover:border-white/25 transition-all flex flex-col justify-between space-y-6 overflow-hidden shadow-2xl">
+              <div className="relative h-full p-5 sm:p-7 rounded-3xl border border-white/[0.14] bg-slate-950/75 backdrop-blur-2xl hover:border-cyan-300/35 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-6 overflow-hidden shadow-2xl">
                 {/* Ambient Orbs */}
                 <div className="absolute -top-20 -right-20 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/20 transition-colors duration-500" />
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-indigo-500/20 transition-colors duration-500" />
@@ -135,17 +145,17 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
                       </div>
                     </button>
                   )}
+                  {!project.imageUrl && <button type="button" onClick={() => setSelectedProject(project)} className="aspect-[16/6] w-full rounded-xl border border-dashed border-cyan-200/20 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,.12),transparent_65%)] text-[10px] font-mono uppercase tracking-[.2em] text-cyan-100/70 hover:border-cyan-200/40">System map · quick inspect</button>}
 
                   {/* Role & Badge */}
                   <div className="flex items-center justify-between gap-2 text-xs font-mono text-neutral-400">
                     <span className={`${tokens.accentText} font-semibold uppercase tracking-wider truncate`}>
                       {project.role || "Lead Architect"}
                     </span>
-                    {project.featured && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] shrink-0">
-                        Featured
-                      </span>
-                    )}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className="rounded-full border border-cyan-200/15 bg-cyan-200/[0.05] px-2 py-0.5 text-[9px] text-cyan-100/80">{getProjectDomain(project)}</span>
+                      {project.featured && <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px]">Featured</span>}
+                    </div>
                   </div>
 
                   <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-neutral-100 transition-colors">

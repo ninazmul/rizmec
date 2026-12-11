@@ -18,29 +18,34 @@ interface TechMasteryMatrixProps {
   theme?: string;
 }
 
+const SKILL_GROUPS = ["ALL", "CORE", "ARCHITECTURE", "AI & DATA", "BACKEND", "CLOUD & DEVOPS", "FRONTEND", "LANGUAGES"];
+function getSkillGroup(skill: SkillItem) {
+  const source = `${skill.category || ""} ${skill.name}`.toLowerCase();
+  if (/architect|system design|distributed|rbac|erp|lms|cms/.test(source)) return "ARCHITECTURE";
+  if (/ai|rag|llm|machine learning|data|n8n|make\.com/.test(source)) return "AI & DATA";
+  if (/cloud|devops|docker|linux|aws|vps|coolify|ci\/cd/.test(source)) return "CLOUD & DEVOPS";
+  if (/frontend|front-end|react|next|css|tailwind|ui\/ux/.test(source)) return "FRONTEND";
+  if (/backend|back-end|api|node|express|database|mongodb|sql/.test(source)) return "BACKEND";
+  if (/language|javascript|typescript|python|java|c\+\+|php/.test(source)) return "LANGUAGES";
+  return "CORE";
+}
+
 export function TechMasteryMatrix({
   skills = [],
   technologies = [],
   theme = "obsidian",
 }: TechMasteryMatrixProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
 
   const tokens = getPortfolioTheme(theme);
 
-  const categories = useMemo(() => {
-    const cats = new Set<string>();
-    skills.forEach((s) => {
-      if (s.category && s.category.trim()) cats.add(s.category.trim());
-    });
-    return ["all", ...Array.from(cats)];
-  }, [skills]);
+  const categories = SKILL_GROUPS;
 
   const filteredSkills = useMemo(() => {
     return skills.filter((skill) => {
       const matchesCategory =
-        selectedCategory === "all" ||
-        (skill.category && skill.category.toLowerCase() === selectedCategory.toLowerCase());
+        selectedCategory === "ALL" || getSkillGroup(skill) === selectedCategory;
       const matchesSearch =
         !searchQuery || skill.name.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
@@ -159,11 +164,7 @@ export function TechMasteryMatrix({
                         <span className="text-sm font-bold text-white group-hover:text-neutral-100 transition-colors block truncate">
                           {skill.name}
                         </span>
-                        {skill.category && (
-                          <span className="block text-[10px] font-mono text-neutral-500 uppercase tracking-wider">
-                            {skill.category}
-                          </span>
-                        )}
+                        <span className="mt-1 inline-flex rounded-md border border-cyan-300/15 bg-cyan-300/[0.05] px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider text-cyan-100/75">{skill.category || getSkillGroup(skill)} · production systems</span>
                       </div>
                       <div className="text-right shrink-0">
                         <span className="text-sm font-mono font-bold text-white tabular-nums">
@@ -210,12 +211,14 @@ export function TechMasteryMatrix({
 
             <div className="flex flex-wrap gap-2 sm:gap-2.5">
               {filteredTechnologies.map((tech, idx) => (
-                <span
+                <button
                   key={idx}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] text-neutral-200 border border-white/10 ${tokens.accentBorderHover} hover:bg-white/[0.08] hover:text-white hover:-translate-y-0.5 transition-all cursor-default`}
+                  type="button"
+                  onClick={() => { setSearchQuery(tech); setSelectedCategory("ALL"); }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] text-neutral-200 border border-white/10 ${tokens.accentBorderHover} hover:bg-white/[0.08] hover:text-white hover:-translate-y-0.5 transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300`}
                 >
                   {tech}
-                </span>
+                </button>
               ))}
             </div>
           </div>

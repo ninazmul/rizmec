@@ -81,9 +81,9 @@ export function CareerTimeline({
               >
                 {/* Glowing Timeline Node */}
                 <div
-                  className={`absolute -left-[27px] sm:-left-[39px] top-6 w-3.5 h-3.5 rounded-full bg-neutral-950 border-2 ${tokens.accentBorder} group-hover:scale-125 transition-all z-10 flex items-center justify-center`}
+                  className={`absolute -left-[27px] sm:-left-[39px] top-6 w-3.5 h-3.5 rounded-full bg-neutral-950 border-2 ${idx === 0 ? "border-emerald-400" : tokens.accentBorder} group-hover:scale-125 transition-all z-10 flex items-center justify-center`}
                 >
-                  <div className={`w-1.5 h-1.5 rounded-full ${tokens.accentDot}`} />
+                  <div className={`w-1.5 h-1.5 rounded-full ${idx === 0 ? "bg-emerald-400" : tokens.accentDot}`} />
                 </div>
 
                 <TiltCard maxTilt={5} glareOpacity={0.14} glowColor={tokens.glowRgba}>
@@ -96,6 +96,7 @@ export function CareerTimeline({
                         <p className={`text-xs sm:text-sm font-mono ${tokens.accentTextSoft}`}>
                           {exp.company}
                         </p>
+                        {idx === 0 && <span className="mt-2 inline-flex rounded-full border border-emerald-400/25 bg-emerald-400/[0.07] px-2 py-0.5 text-[9px] font-mono uppercase tracking-widest text-emerald-300">Latest role</span>}
                       </div>
                       <span className="inline-flex items-center gap-1.5 font-mono text-[11px] sm:text-xs text-neutral-300 bg-white/[0.04] px-3 py-1.5 rounded-lg border border-white/10 self-start sm:self-auto shrink-0">
                         <Calendar className={`w-3 h-3 ${tokens.accentText}`} />

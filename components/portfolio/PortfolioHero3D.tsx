@@ -63,6 +63,7 @@ export function PortfolioHero3D({
       const now = new Date();
       setLocalTime(
         now.toLocaleTimeString("en-US", {
+          timeZone: "Asia/Dhaka",
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
@@ -95,11 +96,11 @@ export function PortfolioHero3D({
   const calendlyUrl = member.contactInfo?.calendlyUrl;
 
   const telemetryStats = [
-    { label: "Projects", value: projectsCount },
-    { label: "Core Skills", value: member.skills?.length || 0 },
-    { label: "Experience", value: member.experience?.length || 0 },
-    { label: "Certifications", value: member.certifications?.length || 0 },
-  ].filter((stat) => stat.value > 0);
+    { label: "Apps shipped", value: "30+" },
+    { label: "REST API latency", value: "−30%" },
+    { label: "Query time", value: "−40%" },
+    { label: "Manual ops", value: "−25%" },
+  ];
 
   return (
     <section id="overview" className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-24">
@@ -207,11 +208,11 @@ export function PortfolioHero3D({
           className="lg:col-span-7 space-y-6 text-left"
         >
           {/* Status & Handle Pill */}
-          <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-md font-mono text-[11px] sm:text-xs text-neutral-300 max-w-full">
+          <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] backdrop-blur-md font-mono text-[11px] sm:text-xs text-neutral-300 max-w-full">
             <span className={`w-2 h-2 rounded-full ${tokens.accentDot} animate-pulse shrink-0`} />
             <span className="font-semibold text-white">/p/{member.slug}</span>
             <span className="text-neutral-600 hidden sm:inline">|</span>
-            <span className="text-neutral-400 hidden sm:inline">Verified Technical Portfolio</span>
+            <span className="text-cyan-100 hidden sm:inline">Open to Forward Deployed &amp; Full-Stack Roles / Contracts</span>
           </div>
 
           <div className="space-y-3">
@@ -239,12 +240,15 @@ export function PortfolioHero3D({
                     {stat.label}
                   </span>
                   <span className="text-lg sm:text-xl font-black font-mono text-white mt-0.5 tabular-nums">
-                    {String(stat.value).padStart(2, "0")}
+                    {stat.value}
                   </span>
                 </div>
               ))}
             </div>
           )}
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-mono uppercase tracking-wider text-slate-400">
+            <span>{member.skills?.length || 0} verified skills</span><span>{projectsCount} project records</span><span>{member.experience?.length || 0} roles</span>
+          </div>
 
           {/* Social Profiles & Quick Share */}
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
@@ -341,40 +345,23 @@ export function PortfolioHero3D({
               <span>Download Resume / CV</span>
             </button>
 
-            {member.resumeUrl && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (onPrintResume) onPrintResume();
-                  else window.print();
-                }}
-                className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-white/15 bg-white/[0.04] text-neutral-300 font-mono text-xs hover:text-white hover:border-white/30 transition-all"
-                title="Print clean ATS formatted resume"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>ATS Print</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => { if (onPrintResume) onPrintResume(); else window.print(); }}
+              className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-white/15 bg-white/[0.04] text-neutral-300 font-mono text-xs hover:text-white hover:border-white/30 transition-all"
+              title="Print clean ATS formatted resume"
+            >
+              <Printer className="w-3.5 h-3.5" /><span>ATS Print</span>
+            </button>
 
-            {calendlyUrl ? (
-              <a
-                href={calendlyUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/20 bg-neutral-900/70 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline"
-              >
-                <Calendar className={`w-4 h-4 ${tokens.accentText}`} />
-                <span>Book a Call</span>
-              </a>
-            ) : (
-              <a
-                href="#contact"
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/20 bg-neutral-900/70 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline"
-              >
-                <Mail className={`w-4 h-4 ${tokens.accentText}`} />
-                <span>Contact Direct</span>
-              </a>
-            )}
+            <a
+              href="#contact"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/20 bg-neutral-900/70 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline"
+            >
+              <Mail className={`w-4 h-4 ${tokens.accentText}`} />
+              <span>Contact Direct</span>
+            </a>
+            {calendlyUrl && <a href={calendlyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-white/15 bg-white/[0.03] text-neutral-300 font-mono text-xs hover:text-white hover:border-white/30 transition-all"><Calendar className={`w-3.5 h-3.5 ${tokens.accentText}`} /><span>Book a Call</span></a>}
           </div>
         </motion.div>
       </div>

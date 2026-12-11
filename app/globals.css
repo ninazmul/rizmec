@@ -121,6 +121,36 @@ h1, h2, h3, h4, h5, h6 {
   scrollbar-width: none;
 }
 
+/* Public portfolio field dossier surface */
+.portfolio-dossier {
+  background-image: radial-gradient(ellipse at 50% -12%, rgba(14, 116, 180, .12), transparent 54%);
+}
+.portfolio-dossier :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid rgba(103, 232, 249, .9);
+  outline-offset: 3px;
+}
+.portfolio-dossier section[id] {
+  border-color: rgba(148, 190, 220, .14);
+}
+.portfolio-dossier section[id]:not(#overview) {
+  position: relative;
+}
+.portfolio-dossier section[id]:not(#overview)::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 76px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(103,232,249,.65), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .portfolio-dossier *, .portfolio-dossier *::before, .portfolio-dossier *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Custom Sleek Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
