@@ -202,7 +202,7 @@ export function PortfolioPublicView({ member, assignedProjects = [] }: Portfolio
       </main>
 
       {/* ATS Printable Resume View (activated during window.print()) */}
-      <ResumePrintView member={member} />
+      <ResumePrintView member={member} projects={allProjects} />
     </div>
     </MotionConfig>
   );

@@ -4,191 +4,181 @@ import React from "react";
 
 interface ResumePrintViewProps {
   member: any;
+  projects?: any[];
 }
 
-export function ResumePrintView({ member }: ResumePrintViewProps) {
+function toLines(value?: string) {
+  return String(value || "")
+    .split(/\n+/)
+    .map((line) => line.replace(/^\s*(?:[•*-]|\d+[.)])\s*/, "").trim())
+    .filter(Boolean);
+}
+
+function metricText(metric: any) {
+  if (typeof metric === "string") return metric;
+  if (metric?.label && metric?.value) return `${metric.label}: ${metric.value}${metric.change ? ` (${metric.change})` : ""}`;
+  return String(metric?.value || metric?.label || "");
+}
+
+function selectResumeProjects(projects: any[]) {
+  const ranked = [...projects].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+  const selected: any[] = [];
+  const focusAreas = [
+    /\b(erp|workflow|automation|portal|registration)\b/i,
+    /\b(lms|learning|course|education|student)\b/i,
+    /\b(ai|rag|llm|nutrition|fitness)\b/i,
+    /\b(cms|news|media|content)\b/i,
+    /\b(e-?commerce|shop|store|checkout|payment)\b/i,
+  ];
+
+  for (const focus of focusAreas) {
+    const match = ranked.find((project) =>
+      !selected.includes(project) && focus.test(`${project.title} ${project.description || ""} ${(project.technologies || []).join(" ")}`)
+    );
+    if (match) selected.push(match);
+  }
+  for (const project of ranked) {
+    if (selected.length >= 5) break;
+    if (!selected.includes(project)) selected.push(project);
+  }
+  return selected.slice(0, 5);
+}
+
+export function ResumePrintView({ member, projects = [] }: ResumePrintViewProps) {
+  const resumeProjects = selectResumeProjects(projects);
+  const skillGroups = (member.skills || []).reduce((groups: Record<string, string[]>, skill: any) => {
+    const category = String(skill.category || "Core Competencies").trim();
+    (groups[category] ||= []).push(skill.name);
+    return groups;
+  }, {});
+  const email = member.contactInfo?.publicEmail === false
+    ? ""
+    : member.contactInfo?.personalEmail || member.email;
+  const contacts = [
+    member.location,
+    member.contactInfo?.phone || member.phone,
+    email,
+    member.socialLinks?.website,
+    member.socialLinks?.linkedin,
+    member.socialLinks?.github,
+  ].filter(Boolean);
+
   return (
-    <div className="hidden print:block print:w-full print:bg-white print:text-black font-sans text-sm p-6 space-y-6">
+    <div className="print-resume-shell">
       <style jsx global>{`
+        .print-resume-shell { display: none; }
+        @page { size: letter; margin: 0.52in 0.58in; }
         @media print {
-          body {
-            background-color: #ffffff !important;
-            color: #000000 !important;
-          }
-          header,
-          canvas,
-          .no-print,
-          #overview,
-          #skills,
-          #projects,
-          #experience,
-          #contact {
-            display: none !important;
-          }
-          .print-resume-container {
-            display: block !important;
-            width: 100% !important;
-            color: #111111 !important;
-            background: #ffffff !important;
-          }
-          a {
-            text-decoration: none !important;
-            color: inherit !important;
-          }
-          footer {
-            display: none !important;
-          }
+          html, body { background: #fff !important; color: #292929 !important; }
+          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .portfolio-dossier > .no-print, canvas, .no-print, footer { display: none !important; }
+          .print-resume-shell { display: block !important; width: 100% !important; color: #292929 !important; background: #fff !important; }
+          .print-resume { width: 100%; margin: 0 auto; color: #292929; font-family: Arial, Helvetica, sans-serif; font-size: 9.25pt; line-height: 1.34; }
+          .resume-header { text-align: center; margin: 0 0 12pt; }
+          .resume-name { margin: 0 0 2pt; color: #19395f; font-size: 21pt; line-height: 1.12; font-weight: 700; letter-spacing: .1pt; }
+          .resume-headline { margin: 0; font-size: 10.5pt; line-height: 1.35; font-weight: 700; color: #333; }
+          .resume-subline { margin: 2pt 0 0; color: #555; font-size: 9pt; font-style: italic; }
+          .resume-contact { margin: 5pt 0 0; font-size: 9pt; line-height: 1.45; }
+          .resume-contact a { color: #0757a6 !important; text-decoration: underline !important; overflow-wrap: anywhere; }
+          .resume-contact-separator { padding: 0 5pt; color: #777; }
+          .resume-section { margin: 10pt 0 0; break-inside: auto; }
+          .resume-section-title { margin: 0 0 5pt; padding: 0 0 3pt; border-bottom: 1.2pt solid #24476f; color: #19395f; font-size: 10pt; line-height: 1.2; font-weight: 700; text-transform: uppercase; letter-spacing: .12pt; }
+          .resume-summary { margin: 0; line-height: 1.42; }
+          .resume-skill-group { margin: 0 0 2pt; line-height: 1.35; }
+          .resume-skill-group strong { font-weight: 700; }
+          .resume-experience-item, .resume-project-item, .resume-credential { margin: 0 0 6pt; break-inside: avoid; }
+          .resume-item-heading { margin: 0; line-height: 1.35; }
+          .resume-item-heading strong { font-weight: 700; }
+          .resume-item-meta { color: #4d4d4d; font-style: italic; }
+          .resume-item-location { margin: 0; color: #555; font-style: italic; }
+          .resume-bullets { margin: 2pt 0 0 17pt; padding: 0; }
+          .resume-bullets li { margin: 0 0 1.5pt; padding-left: 1pt; }
+          .resume-description { margin: 2pt 0 0; }
+          .resume-stack { margin: 2pt 0 0; color: #555; font-style: italic; }
+          .resume-credential-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 18pt; }
+          .resume-credential p { margin: 0 0 2pt; }
+          .resume-credential-name { font-weight: 700; }
+          .resume-credential-meta { color: #555; }
+          .resume-impact { margin-top: 2pt; }
+          a { color: inherit; text-decoration: none; }
         }
       `}</style>
 
-      <div className="print-resume-container space-y-6">
-        {/* Header */}
-        <div className="border-b pb-4 space-y-1">
-          <h1 className="text-3xl font-black tracking-tight text-neutral-900">{member.name}</h1>
-          <p className="text-base font-semibold text-neutral-700">{member.title}</p>
-          <div className="flex flex-wrap gap-4 text-xs text-neutral-600 pt-1">
-            {member.location && <span>📍 {member.location}</span>}
-            {member.email && <span>✉️ {member.contactInfo?.personalEmail || member.email}</span>}
-            {member.contactInfo?.phone && <span>📞 {member.contactInfo.phone}</span>}
-            {member.socialLinks?.github && <span>GitHub: {member.socialLinks.github}</span>}
-            {member.socialLinks?.linkedin && <span>LinkedIn: {member.socialLinks.linkedin}</span>}
-            {member.socialLinks?.website && <span>Web: {member.socialLinks.website}</span>}
-          </div>
-        </div>
+      <article className="print-resume">
+        <header className="resume-header">
+          <h1 className="resume-name">{member.name}</h1>
+          <p className="resume-headline">
+            {member.title}
+            {member.technologies?.length > 0 && <> | {member.technologies.slice(0, 5).join(" · ")}</>}
+          </p>
+          {member.location && <p className="resume-subline">{member.location}{member.availability?.label ? ` · ${member.availability.label}` : ""}</p>}
+          {contacts.length > 0 && (
+            <p className="resume-contact">
+              {contacts.map((contact: string, index: number) => {
+                const isEmail = contact === email && email;
+                const isUrl = /^https?:\/\//i.test(contact);
+                return <React.Fragment key={`${contact}-${index}`}>{index > 0 && <span className="resume-contact-separator">·</span>}{isEmail ? <a href={`mailto:${contact}`}>{contact}</a> : isUrl ? <a href={contact}>{contact.replace(/^https?:\/\//i, "").replace(/\/$/, "")}</a> : contact}</React.Fragment>;
+              })}
+            </p>
+          )}
+        </header>
 
-        {/* Executive Summary */}
-        {(member.bio || member.tagline) && (
-          <div className="space-y-1">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-800 border-b pb-1">
-              Executive Summary
-            </h2>
-            <p className="text-xs leading-relaxed text-neutral-700">{member.bio || member.tagline}</p>
-          </div>
-        )}
+        {(member.bio || member.tagline) && <section className="resume-section">
+          <h2 className="resume-section-title">Professional Summary</h2>
+          <p className="resume-summary">{member.bio || member.tagline}</p>
+        </section>}
 
-        {/* Core Competencies */}
-        {member.skills && member.skills.length > 0 && (
-          <div className="space-y-1">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-800 border-b pb-1">
-              Technical Competencies & Specializations
-            </h2>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs pt-1">
-              {member.skills.map((s: any, idx: number) => (
-                <div key={idx} className="flex justify-between">
-                  <span className="font-medium text-neutral-900">{s.name}</span>
-                  <span className="text-neutral-500 font-mono">{s.level}%</span>
-                </div>
-              ))}
-            </div>
-            {member.technologies && member.technologies.length > 0 && (
-              <p className="text-xs text-neutral-600 pt-2">
-                <strong>Technologies:</strong> {member.technologies.join(", ")}
+        {(Object.keys(skillGroups).length > 0 || member.technologies?.length > 0) && <section className="resume-section">
+          <h2 className="resume-section-title">Technical Skills</h2>
+          {Object.entries(skillGroups).map(([category, names]) => <p className="resume-skill-group" key={category}><strong>{category}:</strong> {(names as string[]).join(", ")}</p>)}
+          {member.technologies?.length > 0 && <p className="resume-skill-group"><strong>Technology Stack:</strong> {member.technologies.join(", ")}</p>}
+        </section>}
+
+        {member.experience?.length > 0 && <section className="resume-section">
+          <h2 className="resume-section-title">Work Experience</h2>
+          {member.experience.map((experience: any, index: number) => {
+            const details = toLines(experience.description);
+            return <div className="resume-experience-item" key={`${experience.company}-${index}`}>
+              <p className="resume-item-heading"><strong>{experience.company}</strong><span> — </span>{experience.role} <span className="resume-item-meta">{experience.period}</span></p>
+              {experience.location && <p className="resume-item-location">{experience.location}</p>}
+              {details.length > 1 ? <ul className="resume-bullets">{details.map((line, lineIndex) => <li key={lineIndex}>{line}</li>)}</ul> : details.length === 1 ? <p className="resume-description">{details[0]}</p> : null}
+            </div>;
+          })}
+        </section>}
+
+        {resumeProjects.length > 0 && <section className="resume-section">
+          <h2 className="resume-section-title">Projects</h2>
+          {resumeProjects.map((project: any, index: number) => {
+            const metrics = (project.metrics || []).map(metricText).filter(Boolean);
+            return <div className="resume-project-item" key={`${project.title}-${index}`}>
+              <p className="resume-item-heading">
+                <strong>{project.title}</strong>
+                {project.role && <> <span> — </span>{project.role}</>}
+                {project.liveUrl && <> <span> </span><a href={project.liveUrl}>{project.liveUrl.replace(/^https?:\/\//i, "").replace(/\/$/, "")}</a></>}
               </p>
-            )}
-          </div>
-        )}
+              {project.description && <p className="resume-description">{project.description}</p>}
+              {metrics.length > 0 && <p className="resume-description resume-impact"><strong>Outcomes:</strong> {metrics.join(" · ")}</p>}
+              {project.technologies?.length > 0 && <p className="resume-stack"><strong>Stack:</strong> {project.technologies.join(", ")}</p>}
+            </div>;
+          })}
+        </section>}
 
-        {/* Work Experience */}
-        {member.experience && member.experience.length > 0 && (
-          <div className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-800 border-b pb-1">
-              Professional Experience
-            </h2>
-            <div className="space-y-3">
-              {member.experience.map((exp: any, idx: number) => (
-                <div key={idx} className="space-y-1">
-                  <div className="flex justify-between items-baseline">
-                    <span className="font-bold text-neutral-900">{exp.role}</span>
-                    <span className="text-xs font-mono text-neutral-500">{exp.period}</span>
-                  </div>
-                  <div className="text-xs font-semibold text-neutral-700">{exp.company}</div>
-                  {exp.description && (
-                    <p className="text-xs text-neutral-600 leading-relaxed whitespace-pre-line">
-                      {exp.description}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {(member.education?.length > 0 || member.certifications?.length > 0) && <div className="resume-section resume-credential-grid">
+          {member.certifications?.length > 0 && <section>
+            <h2 className="resume-section-title">Certifications</h2>
+            {member.certifications.map((cert: any, index: number) => <div className="resume-credential" key={`${cert.name}-${index}`}><p><strong className="resume-credential-name">{cert.name}</strong>{cert.credentialUrl && <> — <a href={cert.credentialUrl}>Verify</a></>}</p><p className="resume-credential-meta">{[cert.issuer, cert.year].filter(Boolean).join(" · ")}</p></div>)}
+          </section>}
+          {member.education?.length > 0 && <section>
+            <h2 className="resume-section-title">Education</h2>
+            {member.education.map((education: any, index: number) => <div className="resume-credential" key={`${education.institution}-${index}`}><p className="resume-credential-name">{education.institution}</p><p>{education.degree}</p><p className="resume-credential-meta">{education.year}</p></div>)}
+          </section>}
+        </div>}
 
-        {/* Notable Projects */}
-        {member.customProjects && member.customProjects.length > 0 && (
-          <div className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-800 border-b pb-1">
-              Featured Projects & System Architecture
-            </h2>
-            <div className="space-y-2">
-              {member.customProjects.map((proj: any, idx: number) => (
-                <div key={idx} className="space-y-0.5">
-                  <div className="flex justify-between items-baseline">
-                    <span className="font-bold text-neutral-900">{proj.title}</span>
-                    {proj.role && <span className="text-xs text-neutral-500">{proj.role}</span>}
-                  </div>
-                  <p className="text-xs text-neutral-600">{proj.description}</p>
-                  {proj.metrics && proj.metrics.length > 0 && (
-                    <p className="text-xs text-neutral-700 italic">
-                      Outcomes:{" "}
-                      {proj.metrics
-                        .map((m: any) =>
-                          typeof m === "string"
-                            ? m
-                            : m?.label && m?.value
-                            ? `${m.label}: ${m.value}`
-                            : String(m)
-                        )
-                        .join(" | ")}
-                    </p>
-                  )}
-                  {proj.technologies && proj.technologies.length > 0 && (
-                    <p className="text-[11px] text-neutral-500">
-                      Stack: {proj.technologies.join(", ")}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Education & Certifications */}
-        {(member.education?.length > 0 || member.certifications?.length > 0) && (
-          <div className="grid grid-cols-2 gap-6 pt-2">
-            {member.education?.length > 0 && (
-              <div className="space-y-1">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-800 border-b pb-1">
-                  Education
-                </h2>
-                {member.education.map((edu: any, idx: number) => (
-                  <div key={idx} className="text-xs">
-                    <div className="font-bold text-neutral-900">{edu.degree}</div>
-                    <div className="text-neutral-600">
-                      {edu.institution} ({edu.year})
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {member.certifications?.length > 0 && (
-              <div className="space-y-1">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-800 border-b pb-1">
-                  Certifications
-                </h2>
-                {member.certifications.map((cert: any, idx: number) => (
-                  <div key={idx} className="text-xs">
-                    <div className="font-bold text-neutral-900">{cert.name}</div>
-                    <div className="text-neutral-600">
-                      {cert.issuer} ({cert.year})
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+        {member.languages?.length > 0 && <section className="resume-section">
+          <h2 className="resume-section-title">Languages</h2>
+          <p>{member.languages.map((language: any) => typeof language === "string" ? language : `${language.name}${language.proficiency ? ` (${language.proficiency})` : ""}`).join(" · ")}</p>
+        </section>}
+      </article>
     </div>
   );
 }
