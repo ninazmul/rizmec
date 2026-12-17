@@ -316,7 +316,7 @@ export default async function AboutPage() {
                     Core Specializations
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {founder.technologies.slice(0, 6).map((tech) => (
+                    {founder.technologies.slice(0, 6).map((tech: string) => (
                       <span
                         key={tech}
                         className="px-3 py-1 rounded text-xs font-mono bg-white/5 text-neutral-200 border border-white/10"
