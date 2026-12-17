@@ -16,7 +16,7 @@ export default function JsonLd() {
     name: "RIZMEC",
     alternateName: [
       "RIZMEC Engineering",
-      "RIZMEC Agency",
+      "RIZMEC",
       "RIZMEC Software",
       "rizmec",
     ],
@@ -29,8 +29,8 @@ export default function JsonLd() {
     },
     image: `${baseUrl}/assets/images/rizmec-icon.png`,
     description:
-      "Rizmec engineers digital infrastructure that helps businesses operate, automate, and scale. We build custom software, business platforms, and practical intelligent automation systems.",
-    slogan: "From Algorithms to Engineered Intelligence.",
+      "RIZMEC is a founder-led software engineering company in Dhaka, Bangladesh. We build custom web applications, ERP and education platforms, APIs, and workflow automation.",
+    slogan: "Software for the work behind your business.",
     foundingDate: "2024",
     email: "hello@rizmec.com",
     founder: {
@@ -64,7 +64,7 @@ export default function JsonLd() {
       "ERP and CRM Systems",
       "Education Technology",
       "Workflow Automation",
-      "Artificial Intelligence Integration",
+      "RAG and Workflow Automation",
       "API Development",
       "Next.js",
       "React",
@@ -109,9 +109,9 @@ export default function JsonLd() {
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
-            name: "AI & Workflow Automation",
+            name: "RAG & Workflow Automation",
             description:
-              "Document extraction, process automation, AI-powered customer support, and system integrations.",
+              "RAG features and connected workflows using tools such as n8n or Make, scoped to each project.",
           },
         },
         {
@@ -167,9 +167,9 @@ export default function JsonLd() {
     "@type": "WebPage",
     "@id": `${baseUrl}/#webpage`,
     url: baseUrl,
-    name: "RIZMEC — Web Development Agency | Software & AI Engineering Company",
+    name: "RIZMEC — Custom Software & Web Applications",
     description:
-      "RIZMEC is a leading web development agency and software engineering company specializing in custom web apps, AI solutions, SaaS platforms, mobile apps, cloud infrastructure, and full-stack development.",
+      "RIZMEC builds custom web applications, business platforms, education systems, APIs, and workflow automation for clients in Bangladesh and overseas.",
     isPartOf: {
       "@id": `${baseUrl}/#website`,
     },

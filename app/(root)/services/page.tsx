@@ -19,18 +19,18 @@ import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Engineering Services & Capabilities — Web, Software & AI Development",
+  title: "Custom Software & Web Development Services — RIZMEC",
   description:
-    "Explore RIZMEC's core engineering services: Custom Web Application Development, Software Engineering, Applied AI & Machine Learning, SaaS Platforms, and Cloud Infrastructure.",
+    "Explore RIZMEC services including custom web applications, ERP and education platforms, REST APIs, RAG features, workflow automation, and Linux VPS deployment.",
   keywords: [
     "RIZMEC services",
     "web development services",
     "custom software development",
     "software engineering services",
-    "AI development agency",
-    "full stack development",
-    "cloud infrastructure",
-    "SaaS development company",
+    "workflow automation",
+    "ERP and LMS development",
+    "RAG integration",
+    "Linux VPS deployment",
     "hire software developers",
   ],
   alternates: {
@@ -60,13 +60,13 @@ export default async function ServicesCatalogPage() {
       <div className="max-w-3xl space-y-6 relative">
         <span className="text-xs font-mono tracking-widest text-cyan-400 uppercase font-semibold flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-          // Capability Taxonomy
+          // Services
         </span>
         <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white text-chrome">
-          Core engineering disciplines &amp; capabilities.
+          Software services for real workflows.
         </h1>
         <p className="text-lg sm:text-xl text-neutral-400 font-light leading-relaxed font-sans">
-          From custom business web applications to workflow automation and education technology, explore the core software capabilities Rizmec delivers for international business clients.
+          See how RIZMEC can help with a custom web app, business platform, education system, API, or workflow automation. Each project is scoped around your team's needs.
         </p>
       </div>
 
@@ -85,7 +85,7 @@ export default async function ServicesCatalogPage() {
                       {icon}
                     </div>
                     <span className="font-mono text-xs text-emerald-400 uppercase tracking-widest px-2.5 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 font-semibold">
-                      PRODUCTION READY
+                      PROJECT SCOPED
                     </span>
                   </div>
 

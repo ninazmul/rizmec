@@ -37,7 +37,7 @@ export default function ContactForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) {
-      toast.error("Name, Business Email, and Message are required");
+      toast.error("Please add your name, email address, and message.");
       return;
     }
     setLoading(true);
@@ -51,7 +51,7 @@ export default function ContactForm() {
     });
     setLoading(false);
     if (res.success) {
-      toast.success("Message sent successfully! We will get back to you within 24 hours.");
+      toast.success("Message sent. Thanks for getting in touch.");
       setMessage("");
       setSubject("");
       setPhone("");
@@ -75,7 +75,7 @@ export default function ContactForm() {
           />
         </div>
         <div>
-          <Label htmlFor="cf-email">Business Email *</Label>
+          <Label htmlFor="cf-email">Email Address *</Label>
           <Input
             id="cf-email"
             type="email"

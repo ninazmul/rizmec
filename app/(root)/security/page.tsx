@@ -3,8 +3,8 @@ import { Metadata } from "next";
 import { ShieldCheck, Lock, Terminal, Cpu, FileCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Security & Trust Architecture — RIZMEC",
-  description: "Security-conscious engineering practices, encryption, and data protection at RIZMEC.",
+  title: "Security Practices — RIZMEC",
+  description: "An overview of access control, input validation, and data handling practices used in RIZMEC projects.",
 };
 
 export default function SecurityPage() {
@@ -15,27 +15,27 @@ export default function SecurityPage() {
           // Trust & Integrity
         </span>
         <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white">
-          Security & Cryptographic Architecture
+          Security in Our Software Projects
         </h1>
         <p className="text-lg text-neutral-400 font-light leading-relaxed">
-          How RIZMEC guarantees data integrity, tenant isolation, and verifiable zero-trust execution.
+          Security needs depend on each project. Common practices include server-side permission checks, input validation, and careful handling of application data.
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div className="p-8 rounded-xl border border-white/10 bg-neutral-950 space-y-3">
           <Lock className="w-5 h-5 text-white" />
-          <h3 className="text-base font-bold text-white">Cryptographic Public Tokens</h3>
+          <h3 className="text-base font-bold text-white">Access Links</h3>
           <p className="text-xs text-neutral-400 leading-relaxed">
-            All public client document endpoints (quotations, invoices) utilize unpredictable 192-bit cryptographic entropy tokens, completely eliminating MongoDB object enumeration.
+            Where a feature needs a public link, access is based on a generated token rather than exposing a database record identifier.
           </p>
         </div>
 
         <div className="p-8 rounded-xl border border-white/10 bg-neutral-950 space-y-3">
           <FileCheck className="w-5 h-5 text-white" />
-          <h3 className="text-base font-bold text-white">Immutable Document Snapshots</h3>
+          <h3 className="text-base font-bold text-white">Input Validation</h3>
           <p className="text-xs text-neutral-400 leading-relaxed">
-            When a client electronically accepts a quotation, the entire document state is frozen into an immutable snapshot to prevent retroactive disputes.
+            Forms and API requests can be checked on the server so invalid data is rejected before it is saved or processed.
           </p>
         </div>
 
@@ -43,15 +43,15 @@ export default function SecurityPage() {
           <ShieldCheck className="w-5 h-5 text-white" />
           <h3 className="text-base font-bold text-white">Server-Side RBAC Enforcement</h3>
           <p className="text-xs text-neutral-400 leading-relaxed">
-            Authorization gates operate strictly in Server Actions and Route Handlers. Frontend interface controls are purely cosmetic mirrors of server policies.
+            For projects with user roles, protected operations check permissions on the server as well as in the interface.
           </p>
         </div>
 
         <div className="p-8 rounded-xl border border-white/10 bg-neutral-950 space-y-3">
           <Terminal className="w-5 h-5 text-white" />
-          <h3 className="text-base font-bold text-white">Tamper-Evident Audit Logging</h3>
+          <h3 className="text-base font-bold text-white">Project-Specific Safeguards</h3>
           <p className="text-xs text-neutral-400 leading-relaxed">
-            Every administrative mutation, permission elevation, and financial transaction creates a non-repudiable audit record with IP, actor ID, and delta metadata.
+            Logging, backups, and deployment safeguards are selected to fit the application, hosting environment, and agreed maintenance scope.
           </p>
         </div>
       </div>

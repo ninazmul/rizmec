@@ -11,7 +11,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Case Studies & Portfolio — Web Apps & Software Projects",
   description:
-    "Explore RIZMEC's verified engineering case studies, web development projects, custom software implementations, and autonomous AI systems.",
+    "Explore RIZMEC's web applications, business platforms, education systems, and workflow automation projects.",
   keywords: [
     "RIZMEC portfolio",
     "RIZMEC case studies",
@@ -39,10 +39,10 @@ export default async function WorkCatalogPage() {
           // Production Case Studies
         </span>
         <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white text-chrome">
-          Engineering case studies &amp; real-world projects.
+          Software built for real teams and workflows.
         </h1>
         <p className="text-lg sm:text-xl text-neutral-400 font-light leading-relaxed font-sans">
-          Explore our custom software implementations, education technology platforms, and operational systems engineered for real-world reliability.
+          A selection of RIZMEC projects, including business platforms, education technology, workflow automation, and custom web applications.
         </p>
       </div>
 

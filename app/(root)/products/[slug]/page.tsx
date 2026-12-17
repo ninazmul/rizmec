@@ -65,7 +65,7 @@ export default async function ProductDetailPage({ params }: Props) {
               ? "ARCHITECTURE PROTOTYPE"
               : product.status === "concept"
               ? "CONCEPT BLUEPRINT"
-              : "PRODUCTION READY"}
+              : "VIEW DETAILS"}
           </span>
         </div>
 

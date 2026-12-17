@@ -41,23 +41,21 @@ import {
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "RIZMEC — Software Engineering & Intelligent Automation",
+  title: "RIZMEC — Business Software, ERP & Workflow Automation",
   description:
-    "Rizmec engineers digital infrastructure that helps businesses operate, automate, and scale. We build custom software, business platforms, and practical intelligent automation systems.",
+    "Founder-led software engineering from Dhaka, Bangladesh. RIZMEC builds custom web applications, ERP, LMS and CMS platforms, REST APIs, and workflow automation.",
   keywords: [
     "RIZMEC",
     "rizmec",
     "rizmec.com",
-    "software engineering company",
-    "custom software development",
-    "business web applications",
-    "ERP CRM development",
-    "education technology",
-    "student management system",
-    "AI integration",
-    "workflow automation",
-    "API development",
     "founder-led software engineering",
+    "custom web applications",
+    "ERP LMS CMS platforms",
+    "REST API development",
+    "RAG workflow automation",
+    "Next.js React TypeScript",
+    "Linux VPS Docker Coolify",
+    "Bangladesh software engineering",
   ],
   alternates: {
     canonical: "https://rizmec.com",
@@ -129,19 +127,19 @@ export default async function HomePage() {
             <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/15 bg-white/[0.03] backdrop-blur-xl shadow-lg border-glow">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400/50" />
               <span className="font-mono text-xs tracking-widest text-neutral-300 uppercase">
-                RIZMEC // SOFTWARE ENGINEERING &amp; INTELLIGENT AUTOMATION
+                FOUNDER-LED SOFTWARE ENGINEERING
               </span>
             </div>
 
             {/* Editorial Headline */}
             <h1 className="text-4xl sm:text-6xl xl:text-7xl font-black tracking-tight leading-[1.08] text-chrome">
-              Engineering Digital <br />
-              <span className="text-neutral-400">Infrastructure for Modern Businesses.</span>
+              Software built <br />
+              <span className="text-neutral-400">around your business workflows.</span>
             </h1>
 
             {/* Subtext */}
             <p className="text-lg sm:text-xl text-neutral-400 font-light max-w-2xl leading-relaxed font-sans">
-              From custom business software to intelligent automation, Rizmec builds practical technology solutions that help organizations operate smarter and scale.
+              We build custom web applications, ERP, LMS and CMS platforms, APIs, and workflow automation. Work is led from discovery through deployment by our founder in Dhaka, Bangladesh.
             </p>
 
             {/* Hero CTAs */}
@@ -172,71 +170,71 @@ export default async function HomePage() {
         <div className="mt-20 pt-8 border-t border-white/10 grid grid-cols-2 md:grid-cols-4 gap-6 font-mono text-xs">
           <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] backdrop-blur-sm">
             <div className="text-neutral-400 uppercase tracking-wider mb-1">
-              Production Architecture
+              Shipped Applications
             </div>
             <div className="text-base sm:text-lg font-bold text-white tracking-tight">
-              Reliable by Design
+              30+
             </div>
             <div className="text-[11px] text-neutral-500 mt-1">
-              Automated backups, monitoring &amp; recovery
+              Across ERP, LMS, CMS, CRM &amp; e-commerce
             </div>
           </div>
 
           <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] backdrop-blur-sm">
             <div className="text-neutral-400 uppercase tracking-wider mb-1">
-              Engineering Delivery
+              REST API Speed
             </div>
             <div className="text-base sm:text-lg font-bold text-white tracking-tight">
-              Founder-Led
+              30% Faster
             </div>
             <div className="text-child text-[11px] text-neutral-500 mt-1">
-              Direct architectural oversight &amp; code quality
+              Measured improvement on a production project
             </div>
           </div>
 
           <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] backdrop-blur-sm">
             <div className="text-neutral-400 uppercase tracking-wider mb-1">
-              Modern Deployment
+              Database Queries
             </div>
             <div className="text-base sm:text-lg font-bold text-white tracking-tight">
-              Cloud &amp; VPS Ready
+              40% Faster
             </div>
             <div className="text-[11px] text-neutral-500 mt-1">
-              Scalable, cost-effective infrastructure
+              Measured improvement on a production project
             </div>
           </div>
 
           <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] backdrop-blur-sm">
             <div className="text-neutral-400 uppercase tracking-wider mb-1">
-              Security Practices
+              Manual Processing
             </div>
             <div className="text-base sm:text-lg font-bold text-white tracking-tight">
-              Security-Conscious
+              25% Less
             </div>
             <div className="text-[11px] text-neutral-500 mt-1">
-              Role-based access, encryption &amp; privacy
+              Measured reduction in a production workflow
             </div>
           </div>
         </div>
       </section>
 
       {/* ========================================================
-          2. POSITIONING & PHILOSOPHY: From Algorithms to Engineered Intelligence
+          2. POSITIONING & PHILOSOPHY: Software for the work behind your business
       ======================================================== */}
       <section className="py-24 border-t border-white/10 bg-neutral-950/60 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-16 space-y-3">
             <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              // Core Philosophy
+              // How We Work
             </span>
             <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight text-chrome">
-              From algorithms to engineered intelligence.
+              Start with the work. Build the right system.
             </h2>
             <p className="text-neutral-400 text-base sm:text-lg leading-relaxed font-sans">
-              We reject brittle software templates and superficial AI novelties.
-              Sustainable business software demands clean architectural discipline,
-              verifiable database integrity, and dependable long-term engineering.
+              We learn how your team works, then shape the software around its users,
+              data, permissions, and integrations. The goal is a useful system your
+              team can understand and use in its day-to-day work.
             </p>
           </div>
 
@@ -251,13 +249,13 @@ export default async function HomePage() {
                     Custom Engineering
                   </h3>
                   <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                    Type-safe TypeScript, clean modular architectures, and scalable full-stack codebases tailored to your exact operational requirements.
+                    Full-stack web applications built with Next.js, React, TypeScript, and Node.js around your team’s tasks and roles.
                   </p>
                 </div>
                 <div className="pt-4 border-t border-white/5 flex items-center gap-2 text-[10px] font-mono text-neutral-500 uppercase tracking-widest">
                   <span>01</span>
                   <span>/</span>
-                  <span>CLEAN_CODE</span>
+                  <span>WEB_APPLICATIONS</span>
                 </div>
               </div>
             </TiltCard>
@@ -272,13 +270,13 @@ export default async function HomePage() {
                     Practical AI &amp; Automation
                   </h3>
                   <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                    Integrating document extraction, workflow triggers, and domain-constrained AI assistants that eliminate manual bottlenecks and save hours.
+                    RAG knowledge retrieval and n8n or Make workflows for specific, repeatable business tasks.
                   </p>
                 </div>
                 <div className="pt-4 border-t border-white/5 flex items-center gap-2 text-[10px] font-mono text-neutral-500 uppercase tracking-widest">
                   <span>02</span>
                   <span>/</span>
-                  <span>OPERATIONAL_ROI</span>
+                  <span>RAG_AND_AUTOMATION</span>
                 </div>
               </div>
             </TiltCard>
@@ -293,13 +291,13 @@ export default async function HomePage() {
                     Reliable Architecture
                   </h3>
                   <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                    Cloud and VPS deployment architectures configured with continuous monitoring, automated backups, and structured schema migrations.
+                    Linux VPS deployments using Docker and Coolify, with setup and handover suited to each project.
                   </p>
                 </div>
                 <div className="pt-4 border-t border-white/5 flex items-center gap-2 text-[10px] font-mono text-neutral-500 uppercase tracking-widest">
                   <span>03</span>
                   <span>/</span>
-                  <span>STABLE_UPTIME</span>
+                  <span>LINUX_VPS_DEPLOYMENT</span>
                 </div>
               </div>
             </TiltCard>
@@ -314,13 +312,13 @@ export default async function HomePage() {
                     Data Protection &amp; Security
                   </h3>
                   <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                    Granular role-based permissions (RBAC), tamper-evident audit logs, encrypted tokens, and strict input validation across all server endpoints.
+                    Role-based access control and API validation, with clear permissions for staff and administrators.
                   </p>
                 </div>
                 <div className="pt-4 border-t border-white/5 flex items-center gap-2 text-[10px] font-mono text-neutral-500 uppercase tracking-widest">
                   <span>04</span>
                   <span>/</span>
-                  <span>DATA_GOVERNANCE</span>
+                  <span>ROLE_BASED_ACCESS</span>
                 </div>
               </div>
             </TiltCard>
@@ -401,13 +399,13 @@ export default async function HomePage() {
             <div className="space-y-4 max-w-3xl">
               <span className="text-xs font-mono tracking-widest text-indigo-400 uppercase font-semibold flex items-center gap-2">
                 <Boxes className="w-4 h-4 text-indigo-400" />
-                // Engineered Products &amp; Platforms
+                // Products &amp; Tools
               </span>
               <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight text-chrome">
-                Our Products &amp; Platform Engines
+                Products we build and use
               </h2>
               <p className="text-neutral-400 text-base sm:text-lg leading-relaxed font-sans">
-                Proprietary business systems, intelligent automation engines, and production-tested architectures developed by Rizmec.
+                Explore RIZMEC products, internal tools, and prototypes. Each page explains what the product does and its current status.
               </p>
             </div>
             <Link
@@ -428,7 +426,7 @@ export default async function HomePage() {
                   ? "PROTOTYPE"
                   : product.status === "concept"
                   ? "CONCEPT"
-                  : "PRODUCTION";
+                  : "SEE DETAILS";
 
               return (
                 <TiltCard key={product.slug} maxTilt={6} glareOpacity={0.15}>
@@ -501,7 +499,7 @@ export default async function HomePage() {
                         </a>
                       ) : (
                         <span className="text-[11px] font-mono text-neutral-500">
-                          Proprietary Core
+                          Project Details
                         </span>
                       )}
 
@@ -621,7 +619,7 @@ export default async function HomePage() {
               How We Engineer Software
             </h2>
             <p className="text-neutral-400 text-base sm:text-lg leading-relaxed font-sans">
-              Every software project at Rizmec follows a disciplined 6-stage lifecycle — ensuring clear milestones, transparent communication, and reliable production handovers.
+              A clear sequence helps us agree on scope, share progress, and prepare a useful handover. The exact steps depend on the project.
             </p>
           </div>
 
@@ -793,13 +791,13 @@ export default async function HomePage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-xs font-mono text-neutral-300">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="tracking-widest uppercase">DIRECT ARCHITECTURAL CONSULTATION</span>
+            <span className="tracking-widest uppercase">START WITH YOUR WORKFLOW</span>
           </div>
           <h2 className="text-4xl sm:text-6xl font-black text-white tracking-tight text-chrome">
-            Have a Business Challenge Worth Engineering?
+            What would you like your software to make easier?
           </h2>
           <p className="text-neutral-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-sans">
-            Tell us what you want to build, improve, or automate. Let&apos;s explore the right technical solution.
+            Tell us what takes too long, what your team needs to manage, or which systems need to work together. We&apos;ll help you scope a practical next step.
           </p>
           <div className="pt-4 flex flex-wrap justify-center gap-4">
             <Link

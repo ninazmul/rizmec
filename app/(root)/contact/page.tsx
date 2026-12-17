@@ -73,12 +73,12 @@ export default function ContactPage() {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!form.email.trim() || !emailRegex.test(form.email.trim())) {
-      setError("Please provide a valid business email address.");
+      setError("Please enter a valid email address.");
       return;
     }
 
     if (!form.message.trim() || form.message.trim().length < 10) {
-      setError("Please describe your project requirements (minimum 10 characters).");
+      setError("Please tell us a little about what you need (at least 10 characters).");
       return;
     }
 
@@ -131,7 +131,7 @@ export default function ContactPage() {
           Discuss Your Project With Rizmec.
         </h1>
         <p className="text-lg sm:text-xl text-neutral-400 font-light leading-relaxed">
-          Tell us about what you want to build, automate, or scale. Every inquiry is personally reviewed by our Founder &amp; Chief Architect to assess technical feasibility, scope, and timeline.
+          Tell us what you would like to build or improve. Include any goals, constraints, or existing systems that would help us understand your project.
         </p>
       </div>
 
@@ -145,14 +145,14 @@ export default function ContactPage() {
               </div>
               <div className="space-y-2">
                 <span className="text-xs font-mono text-emerald-400 uppercase tracking-widest font-semibold">
-                  Inquiry Successfully Received
+                  Message Received
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                   Thank You for Reaching Out
                 </h2>
               </div>
               <p className="text-sm text-neutral-300 leading-relaxed font-sans">
-                Your project brief has been logged into our engineering CRM and assigned directly to our Founder &amp; Chief Architect. We review technical requirements and respond with an initial assessment within 24 business hours to <span className="text-white font-mono font-medium">{form.email}</span>.
+                Thanks for sharing your project with us. We have received your message and can follow up at <span className="text-white font-mono font-medium">{form.email}</span> if we need more details.
               </p>
               <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
                 <button
@@ -227,7 +227,7 @@ export default function ContactPage() {
                 />
               </div>
 
-              {/* Grid 1: Name & Business Email */}
+              {/* Grid 1: Name & Email Address */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label htmlFor="contact-name" className="text-xs font-mono uppercase tracking-wider text-neutral-300">
@@ -246,7 +246,7 @@ export default function ContactPage() {
 
                 <div className="space-y-2">
                   <label htmlFor="contact-email" className="text-xs font-mono uppercase tracking-wider text-neutral-300">
-                    Business Email <span className="text-emerald-400">*</span>
+                    Email Address <span className="text-emerald-400">*</span>
                   </label>
                   <input
                     id="contact-email"

@@ -6,6 +6,13 @@ import { requirePermission } from "@/lib/auth/rbac";
 import { revalidatePath } from "next/cache";
 import { notifyAdminsOnStatusChange } from "@/lib/actions/notification.actions";
 
+const unverifiedProjectSlugs = new Set([
+  "algo-trading-engine",
+  "quant-capital-infrastructure",
+  "biopharma-telemetry-platform",
+  "global-logistics-routing-engine",
+]);
+
 export async function getProjects(params?: {
   published?: boolean;
   featured?: boolean;
@@ -58,7 +65,10 @@ export async function getPublishedProjectsForTeamMember(teamMemberId: string) {
       .populate("teamMemberIds", "name title avatar slug")
       .sort({ order: 1, createdAt: -1 })
       .lean();
-    return { success: true, data: JSON.parse(JSON.stringify(projects)) };
+    const verifiedProjects = projects.filter(
+      (project: any) => !unverifiedProjectSlugs.has(project.slug?.toLowerCase()),
+    );
+    return { success: true, data: JSON.parse(JSON.stringify(verifiedProjects)) };
   } catch (error: any) {
     console.error("Error fetching published team member projects:", error);
     return { success: false, error: error.message, data: [] };
@@ -76,19 +86,13 @@ export async function getPublishedProjects(params?: {
     };
     if (params?.featured !== undefined) query.featured = params.featured;
 
-    let projectsQuery = Project.find(query)
+    const projectsQuery = Project.find(query)
       .populate("teamMemberIds", "name title avatar slug")
       .sort({ order: 1, createdAt: -1 });
-    if (params?.limit) projectsQuery = projectsQuery.limit(params.limit);
 
     const projects = await projectsQuery.lean();
-    const fictionalSlugs = [
-      "algo-trading-engine",
-      "biopharma-telemetry-platform",
-      "global-logistics-routing-engine",
-    ];
     const verifiedProjects = (projects || []).filter(
-      (p: any) => !fictionalSlugs.includes(p.slug?.toLowerCase())
+      (p: any) => !unverifiedProjectSlugs.has(p.slug?.toLowerCase()),
     );
 
     if (verifiedProjects.length === 0) {
@@ -96,7 +100,10 @@ export async function getPublishedProjects(params?: {
       return { success: true, data: VERIFIED_CASE_STUDIES };
     }
 
-    return { success: true, data: JSON.parse(JSON.stringify(verifiedProjects)) };
+    const selectedProjects = params?.limit
+      ? verifiedProjects.slice(0, params.limit)
+      : verifiedProjects;
+    return { success: true, data: JSON.parse(JSON.stringify(selectedProjects)) };
   } catch (error: any) {
     console.error("Error fetching published projects:", error);
     try {
@@ -144,12 +151,7 @@ export async function getProjectBySlug(slug: string) {
 export async function getPublishedProjectBySlug(slug: string) {
   try {
     const cleanSlug = slug.toLowerCase().trim();
-    const fictionalSlugs = [
-      "algo-trading-engine",
-      "biopharma-telemetry-platform",
-      "global-logistics-routing-engine",
-    ];
-    if (fictionalSlugs.includes(cleanSlug)) {
+    if (unverifiedProjectSlugs.has(cleanSlug)) {
       return { success: false, data: null };
     }
 

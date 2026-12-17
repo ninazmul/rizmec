@@ -35,14 +35,14 @@ export interface ICompanySetting extends Document {
 const CompanySettingSchema = new Schema<ICompanySetting>(
   {
     companyName: { type: String, default: "RIZMEC" },
-    tagline: { type: String, default: "From Algorithms to Engineered Intelligence" },
+    tagline: { type: String, default: "Software for the work behind your business." },
     positioning: {
       type: String,
       default: "Engineering digital infrastructure that helps businesses operate, automate, and scale.",
     },
     philosophy: {
       type: String,
-      default: "From Algorithms to Engineered Intelligence.",
+      default: "Build software around the way people work.",
     },
     contactEmail: { type: String, default: "hello@rizmec.com" },
     contactPhone: { type: String, default: "" },
@@ -79,16 +79,16 @@ const CompanySettingSchema = new Schema<ICompanySetting>(
       siteMetaDescription: {
         type: String,
         default:
-          "RIZMEC is a premier global technology engineering company specializing in high-performance software, AI systems, and mission-critical cloud infrastructure.",
+          "RIZMEC is a founder-led software engineering company in Dhaka, Bangladesh, building custom web applications, business platforms, and workflow automation.",
       },
       keywords: {
         type: [String],
         default: [
           "RIZMEC",
           "Software Engineering",
-          "AI Systems",
-          "Cloud Infrastructure",
-          "Enterprise Software",
+          "ERP and LMS",
+          "Workflow Automation",
+          "Custom Web Applications",
         ],
       },
       canonicalUrl: { type: String, default: "https://rizmec.com" },

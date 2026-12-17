@@ -10,28 +10,27 @@ import {
   Sparkles,
   Terminal,
   CheckCircle2,
-  ExternalLink,
   BookOpen,
   Binary,
 } from "lucide-react";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
 import { COMPANY_IDENTITY, FOUNDER_INFO } from "@/constants/verifiedData";
+import { getTeamMemberBySlug } from "@/lib/actions/team.actions";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "About RIZMEC — Algorithmic Heritage & Software Architecture",
+  title: "About RIZMEC — Founder-Led Software Engineering",
   description:
-    "Learn about RIZMEC's founder-led software engineering company, our algorithmic heritage inspired by Al-Khwarizmi (the Father of Algorithms), architectural principles, and commitment to building reliable digital infrastructure.",
+    "Meet the founder and learn how RIZMEC builds custom web applications, business platforms, and workflow automation for teams in Bangladesh and overseas.",
   keywords: [
     "About RIZMEC",
     "RIZMEC software engineering",
-    "Al-Khwarizmi algorithm",
-    "Rizmec origin",
     "founder-led software company",
-    "custom software development",
-    "business web applications",
+    "ERP LMS CMS development",
+    "REST API and workflow automation",
+    "Next.js React TypeScript",
     "software company Bangladesh",
   ],
   alternates: {
@@ -39,7 +38,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const founderRes = await getTeamMemberBySlug(FOUNDER_INFO.slug);
+  const founder = founderRes.success && founderRes.data?.published !== false
+    ? founderRes.data || FOUNDER_INFO
+    : FOUNDER_INFO;
+
   return (
     <div className="relative overflow-hidden pt-36 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
       <CyberGlowMesh intensity="low" />
@@ -51,10 +55,10 @@ export default function AboutPage() {
           // About RIZMEC
         </span>
         <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white text-chrome">
-          Engineering digital infrastructure that helps businesses scale.
+          Software for the work behind your business.
         </h1>
         <p className="text-lg sm:text-xl text-neutral-400 font-light leading-relaxed font-sans">
-          Rizmec is an ambitious, founder-led technology engineering company based in Bangladesh, targeting international clients. We engineer custom software, business operating platforms, and practical automation systems that give businesses operational control and clarity.
+          RIZMEC is a founder-led software engineering company based in Dhaka, Bangladesh. We build custom web applications, ERP, LMS and CMS platforms, APIs, and workflow automation for clients in Bangladesh, Australia, and Ireland.
         </p>
       </div>
 
@@ -64,44 +68,42 @@ export default function AboutPage() {
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="font-mono text-xs tracking-widest text-neutral-300 uppercase">
-              THE RIZMEC PHILOSOPHY
+              HOW WE WORK
             </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight text-chrome">
-            &quot;From Algorithms to Engineered Intelligence.&quot;
+            We start with your workflows.
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm text-neutral-300 leading-relaxed font-sans">
             <p>
-              Software should not be an endless chain of fragile templates or superficial wrappers. Real businesses require systems that accurately model their operational rules, safeguard critical data, and operate reliably day in and day out.
+              We learn how your team works today, then agree on the people, tasks, records, and permissions the software needs to support.
             </p>
             <p>
-              At Rizmec, we build from first-principles engineering: clean data schemas, strict type safety, responsive user interfaces, and practical automation pipelines that eliminate manual bottlenecks and deliver measurable commercial return on investment.
+              From custom web apps to ERP and learning platforms, our founder works directly with stakeholders on discovery, scoping, architecture, development, and deployment.
             </p>
           </div>
         </div>
       </TiltCard>
 
-      {/* Algorithmic Heritage & Etymology: The Origin of RIZMEC */}
+      {/* Founder-led delivery and project process */}
       <div className="space-y-8 relative">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="text-xs font-mono tracking-widest text-cyan-400 uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              // Algorithmic Heritage &amp; Etymology
+              // From Discovery to Deployment
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-2 text-chrome">
-              The Genesis of Our Name
+              How a project moves forward
             </h2>
           </div>
           <a
-            href="https://en.wikipedia.org/wiki/Al-Khwarizmi"
-            target="_blank"
-            rel="noreferrer"
+            href={`/p/${FOUNDER_INFO.slug}`}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-mono text-neutral-300 hover:text-white transition-all backdrop-blur-md self-start sm:self-auto group"
           >
             <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Al-Khwarizmi on Wikipedia</span>
-            <ExternalLink className="w-3 h-3 text-neutral-400 group-hover:text-cyan-400 transition-colors" />
+            <span>Meet the founder</span>
+            <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-cyan-400 transition-colors" />
           </a>
         </div>
 
@@ -114,29 +116,27 @@ export default function AboutPage() {
               <div className="lg:col-span-7 space-y-5">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs font-mono">
                   <Binary className="w-3.5 h-3.5" />
-                  <span>Honoring Muhammad ibn Musa al-Khwarizmi</span>
+                  <span>Founder-led delivery</span>
                 </div>
 
                 <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                  From the Father of Algorithms to Modern Engineered Systems
+                  From the first conversation to a working handover
                 </h3>
 
                 <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-sans">
-                  The name <strong className="text-white font-semibold">RIZMEC</strong> is deeply anchored in computer science history. It traces its origin directly to <strong className="text-cyan-300 font-semibold">Muhammad ibn Musa al-Khwarizmi</strong> (c. 780 – c. 850 CE) — the foundational 9th-century Persian polymath and master mathematician of Baghdad&apos;s House of Wisdom, universally recognized as the <strong className="text-white font-semibold">Father of Algorithms</strong>.
+                  <strong className="text-white font-semibold">RIZMEC</strong> works directly with clients to understand how work gets done, where manual steps can be reduced, and what a useful first release should include.
                 </p>
 
                 <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed font-sans">
-                  The term <em>&quot;algorithm&quot;</em> itself originates from the Latinization of his name, <em>Algoritmi</em>, just as his revolutionary treatise introduced <em>algebra</em> (from <em>al-jabr</em>) to human mathematics. Rooted in the phonetic heart of his legacy — <span className="font-mono text-cyan-300 font-medium">al-Khwarizmi</span> &rarr; <span className="font-mono text-emerald-400 font-medium">Rizmi</span> &rarr; <span className="font-mono text-white font-bold tracking-wider">RIZMEC</span> — our company was founded to carry forward that same dedication: translating mathematical rigor into engineered intelligence, robust software architectures, and dependable digital systems.
+                  Projects can include custom web applications, ERP, LMS or CMS modules, REST APIs, RAG features, and n8n or Make workflows. The scope and tools are chosen to fit the team and its existing systems.
                 </p>
 
                 <div className="pt-2">
                   <a
-                    href="https://en.wikipedia.org/wiki/Al-Khwarizmi"
-                    target="_blank"
-                    rel="noreferrer"
+                    href={`/p/${FOUNDER_INFO.slug}`}
                     className="inline-flex items-center gap-2.5 text-xs font-mono text-cyan-400 hover:text-cyan-300 font-medium transition-colors group"
                   >
-                    <span>Read Al-Khwarizmi&apos;s biography and historical impact</span>
+                    <span>View the founder&apos;s experience and projects</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 </div>
@@ -146,8 +146,8 @@ export default function AboutPage() {
               <div className="lg:col-span-5 space-y-4">
                 <div className="p-6 rounded-2xl border border-white/10 bg-neutral-950/70 backdrop-blur-xl space-y-6">
                   <div className="text-xs font-mono uppercase tracking-wider text-neutral-400 flex items-center justify-between">
-                    <span>// Etymology Lineage</span>
-                    <span className="text-cyan-400 font-semibold">9th c. &rarr; Present</span>
+                    <span>// Delivery Path</span>
+                    <span className="text-cyan-400 font-semibold">Discover &rarr; Deploy</span>
                   </div>
 
                   {/* Step 1 */}
@@ -156,11 +156,11 @@ export default function AboutPage() {
                       <div className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                     </div>
                     <div className="font-mono text-sm font-bold text-white flex items-center gap-2">
-                      <span>Al-Khwārizmī</span>
-                      <span className="text-[10px] text-neutral-500 font-normal">الخوارزمي</span>
+                      <span>Discover</span>
+                      <span className="text-[10px] text-neutral-500 font-normal">Listen &amp; scope</span>
                     </div>
                     <p className="text-xs text-neutral-400 font-sans">
-                      Latinized as <em>Algoritmi</em>. Originator of systematic mathematical procedures and universally celebrated as the Father of Algorithms.
+                      Map the current workflow, clarify the users and constraints, and agree on a practical first release.
                     </p>
                   </div>
 
@@ -170,11 +170,11 @@ export default function AboutPage() {
                       <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     </div>
                     <div className="font-mono text-sm font-bold text-white flex items-center gap-2">
-                      <span>Rizmi</span>
-                      <span className="text-[10px] text-neutral-500 font-normal">(Core Phonetic Root)</span>
+                      <span>Build</span>
+                      <span className="text-[10px] text-neutral-500 font-normal">Develop &amp; review</span>
                     </div>
                     <p className="text-xs text-neutral-400 font-sans">
-                      The distilled namesake identity representing mathematical precision, deduction, and algorithmic problem-solving.
+                      Develop the agreed features, connect the required services, and review progress with stakeholders.
                     </p>
                   </div>
 
@@ -184,11 +184,11 @@ export default function AboutPage() {
                       <div className="w-1.5 h-1.5 rounded-full bg-white" />
                     </div>
                     <div className="font-mono text-sm font-bold text-white text-chrome flex items-center gap-2">
-                      <span>RIZMEC</span>
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/10 text-white">Engineering</span>
+                      <span>Deploy</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/10 text-white">Handover</span>
                     </div>
                     <p className="text-xs text-neutral-400 font-sans">
-                      Our modern software engineering company — bridging classical algorithms with engineered intelligence and mission-critical production platforms.
+                      Prepare the release for its target environment and hand over the project with the agreed documentation.
                     </p>
                   </div>
                 </div>
@@ -226,7 +226,7 @@ export default function AboutPage() {
               <div className="font-mono text-2xl font-black text-white text-chrome">02</div>
               <h3 className="text-lg font-bold text-white">Production Reliability</h3>
               <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                We design scalable cloud and VPS deployment solutions with continuous health monitoring, automated backups, and structured schema migrations to guarantee long-term system stability.
+                We deploy web applications to Linux VPS environments using tools such as Docker, Coolify, Nginx, or PM2 when they fit the project. Ongoing monitoring and maintenance can be scoped separately.
               </p>
             </div>
           </TiltCard>
@@ -248,10 +248,10 @@ export default function AboutPage() {
         <div className="p-8 sm:p-12 rounded-3xl border border-white/15 bg-neutral-950/80 backdrop-blur-xl flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
           <div className="space-y-2 text-center md:text-left">
             <h3 className="text-2xl font-bold text-white tracking-tight">
-              Headquartered in Bangladesh, Engineering Globally
+              Working from Dhaka with clients in three countries
             </h3>
             <p className="text-xs text-neutral-400 font-mono">
-              Operating out of Dhaka, Bangladesh — delivering custom software and platforms for international business partners worldwide.
+            Based in Dhaka, working with clients in Bangladesh, Australia, and Ireland.
             </p>
           </div>
           <Link
@@ -274,7 +274,7 @@ export default function AboutPage() {
             Founder &amp; Engineering Direction
           </h2>
           <p className="text-sm text-neutral-400 mt-2 font-sans max-w-2xl">
-            Rizmec operates as an ambitious, founder-led software engineering company. Every architectural decision, schema design, and technical delivery is directly governed by our Founder &amp; Chief Architect.
+            RIZMEC is founder-led. N.I. Nazmul works directly with clients on discovery, architecture, development, and deployment.
           </p>
         </div>
 
@@ -286,8 +286,8 @@ export default function AboutPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                   <div className="w-24 h-24 rounded-2xl overflow-hidden border border-white/20 bg-neutral-950 shrink-0">
                     <img
-                      src={FOUNDER_INFO.avatar}
-                      alt={FOUNDER_INFO.name}
+                      src={founder.avatar}
+                      alt={founder.name}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -299,16 +299,16 @@ export default function AboutPage() {
                       </span>
                     </div>
                     <h3 className="text-2xl font-bold text-white mt-1">
-                      {FOUNDER_INFO.name}
+                      {founder.name}
                     </h3>
                     <p className="text-xs font-mono text-cyan-300 mt-0.5">
-                      {FOUNDER_INFO.title}, {COMPANY_IDENTITY.name}
+                      {founder.title}, {COMPANY_IDENTITY.name}
                     </p>
                   </div>
                 </div>
 
                 <p className="text-sm text-neutral-300 leading-relaxed font-sans">
-                  {FOUNDER_INFO.bio}
+                  {founder.bio}
                 </p>
 
                 <div className="space-y-3 pt-2">
@@ -316,7 +316,7 @@ export default function AboutPage() {
                     Core Specializations
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {FOUNDER_INFO.technologies.slice(0, 6).map((tech) => (
+                    {founder.technologies.slice(0, 6).map((tech) => (
                       <span
                         key={tech}
                         className="px-3 py-1 rounded text-xs font-mono bg-white/5 text-neutral-200 border border-white/10"
@@ -332,13 +332,13 @@ export default function AboutPage() {
                     href={`/p/${FOUNDER_INFO.slug}`}
                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-black font-mono text-xs font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-colors"
                   >
-                    <span>View Founder Dossier</span>
+                      <span>View Founder Portfolio</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
 
                   <div className="flex items-center gap-3 text-xs font-mono text-neutral-400">
                     <a
-                      href={FOUNDER_INFO.socialLinks.github}
+                    href={founder.socialLinks.github}
                       target="_blank"
                       rel="noreferrer"
                       className="hover:text-white transition-colors"
@@ -347,7 +347,7 @@ export default function AboutPage() {
                     </a>
                     <span>/</span>
                     <a
-                      href={FOUNDER_INFO.socialLinks.linkedin}
+                    href={founder.socialLinks.linkedin}
                       target="_blank"
                       rel="noreferrer"
                       className="hover:text-white transition-colors"
@@ -368,7 +368,7 @@ export default function AboutPage() {
                 Senior Technical Ownership
               </div>
               <p className="text-xs text-neutral-400 font-sans leading-relaxed">
-                Your technical requirements are scoped, modeled, and architected directly by our Founder &amp; Chief Architect. You work directly with technical leadership without corporate overhead or fragmented agency delegation.
+                N.I. Nazmul works directly with clients to understand requirements, plan the system, and guide technical delivery.
               </p>
             </div>
 
@@ -378,7 +378,7 @@ export default function AboutPage() {
                 Defensive First-Principles Code
               </div>
               <p className="text-xs text-neutral-400 font-sans leading-relaxed">
-                Every codebase is built with strict TypeScript typing, declarative schema validations, cryptographic public tokens, and defensive database access patterns for robust production stability.
+                Projects use tools suited to their needs, including TypeScript, database schema validation, role-based access control, and server-side checks where appropriate.
               </p>
             </div>
 
@@ -388,7 +388,7 @@ export default function AboutPage() {
                 International Commercial Readiness
               </div>
               <p className="text-xs text-neutral-400 font-sans leading-relaxed">
-                Engineered for global B2B operations: asynchronous workflows, localized data compliance, automated email notifications, and auditable client lifecycle portals.
+                Work has included education portals and business platforms for clients in Bangladesh, Australia, and Ireland. Features and integrations are scoped to each project.
               </p>
             </div>
           </div>
