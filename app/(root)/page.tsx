@@ -24,14 +24,18 @@ import { HeroTerminalVisual } from "@/components/home/HeroTerminalVisual";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
 import { getServices } from "@/lib/actions/service.actions";
-import { getPublishedProjects } from "@/lib/actions/project.actions";
+import {
+  getPublishedProjects,
+  getPublishedProjectsForTeamMember,
+} from "@/lib/actions/project.actions";
 import { getTestimonials } from "@/lib/actions/testimonial.actions";
 import { getProducts } from "@/lib/actions/product.actions";
+import { getTeamMemberBySlug } from "@/lib/actions/team.actions";
 import { TestimonialsMarquee } from "@/components/home/TestimonialsMarquee";
+import { FounderDeliverySection } from "@/components/home/FounderDeliverySection";
 import {
   FOUNDER_INFO,
   ENGINEERING_APPROACH,
-  COMPANY_IDENTITY,
 } from "@/constants/verifiedData";
 
 export const revalidate = 60;
@@ -72,18 +76,41 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export default async function HomePage() {
-  const [servicesRes, projectsRes, testimonialsRes, productsRes] =
+  const [servicesRes, projectsRes, testimonialsRes, productsRes, founderRes] =
     await Promise.all([
       getServices({ published: true, limit: 6 }),
       getPublishedProjects({ featured: true, limit: 3 }),
       getTestimonials({ published: true, featured: true, limit: 12 }),
       getProducts({ published: true, limit: 6 }),
+      getTeamMemberBySlug(FOUNDER_INFO.slug),
     ]);
 
   const services = servicesRes.success ? servicesRes.data : [];
   const projects = projectsRes.success ? projectsRes.data : [];
   const testimonials = testimonialsRes.success ? testimonialsRes.data : [];
   const products = productsRes.success ? productsRes.data : [];
+  const founder = founderRes.success
+    ? founderRes.data?.published === false
+      ? null
+      : founderRes.data || FOUNDER_INFO
+    : FOUNDER_INFO;
+  const founderProjectsRes = founder?._id
+    ? await getPublishedProjectsForTeamMember(String(founder._id))
+    : { success: true, data: [] as any[] };
+  const founderProjects = [
+    ...(founder?.customProjects || []),
+    ...(founderProjectsRes.success ? founderProjectsRes.data : []).map((project: any) => ({
+      title: project.title,
+      description: project.summary || project.description,
+      role: project.role,
+      technologies: project.technologies || [],
+      liveUrl: project.liveUrl || "",
+      metrics: project.metrics || [],
+    })),
+  ];
+  const uniqueFounderProjects = Array.from(
+    new Map(founderProjects.map((project: any) => [project.title, project])).values(),
+  );
 
   return (
     <div className="relative overflow-hidden bg-[#09090b]">
@@ -621,141 +648,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ========================================================
-          7. FOUNDER & LEADERSHIP PRESENTATION
-      ======================================================== */}
-      <section className="py-24 border-t border-white/10 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-16 space-y-3">
-            <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              // Engineering Leadership
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight text-chrome">
-              Founder-Led Technical Delivery
-            </h2>
-            <p className="text-neutral-400 text-base sm:text-lg leading-relaxed font-sans">
-              Rizmec is founded and led by N.I. Nazmul. We operate as a high-conviction software engineering company where the architect who scopes your requirements is directly involved in designing and delivering your solution.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Founder Card */}
-            <div className="lg:col-span-7">
-              <TiltCard maxTilt={5} glareOpacity={0.14}>
-                <div className="p-8 sm:p-10 rounded-3xl border border-white/15 bg-neutral-900/60 backdrop-blur-2xl space-y-6 shadow-2xl">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-                    <div className="w-24 h-24 rounded-2xl overflow-hidden border border-white/20 bg-neutral-950 shrink-0">
-                      <img
-                        src={FOUNDER_INFO.avatar}
-                        alt={FOUNDER_INFO.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        <span className="text-xs font-mono text-emerald-400 uppercase tracking-widest font-semibold">
-                          Active Founder &amp; Architect
-                        </span>
-                      </div>
-                      <h3 className="text-2xl font-bold text-white mt-1">
-                        {FOUNDER_INFO.name}
-                      </h3>
-                      <p className="text-xs font-mono text-cyan-300 mt-0.5">
-                        {FOUNDER_INFO.title}, {COMPANY_IDENTITY.name}
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="text-sm text-neutral-300 leading-relaxed font-sans">
-                    {FOUNDER_INFO.bio}
-                  </p>
-
-                  <div className="space-y-3 pt-2">
-                    <div className="text-xs font-mono text-neutral-400 uppercase tracking-wider">
-                      Core Specializations
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {FOUNDER_INFO.technologies.slice(0, 6).map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-3 py-1 rounded text-xs font-mono bg-white/5 text-neutral-200 border border-white/10"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-                    <Link
-                      href={`/p/${FOUNDER_INFO.slug}`}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-black font-mono text-xs font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-colors"
-                    >
-                      <span>View Founder Dossier</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </Link>
-
-                    <div className="flex items-center gap-3 text-xs font-mono text-neutral-400">
-                      <a
-                        href={FOUNDER_INFO.socialLinks.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hover:text-white transition-colors"
-                      >
-                        GitHub
-                      </a>
-                      <span>/</span>
-                      <a
-                        href={FOUNDER_INFO.socialLinks.linkedin}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hover:text-white transition-colors"
-                      >
-                        LinkedIn
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </TiltCard>
-            </div>
-
-            {/* Operating Model Breakdown */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="p-6 rounded-2xl border border-white/10 bg-neutral-900/30 space-y-3">
-                <div className="text-sm font-bold text-white flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  Direct Technical Accountability
-                </div>
-                <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                  No layers of sales reps, account managers, or outsourced junior developers. You work directly with senior engineering leadership on architecture and delivery.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-2xl border border-white/10 bg-neutral-900/30 space-y-3">
-                <div className="text-sm font-bold text-white flex items-center gap-2">
-                  <Workflow className="w-4 h-4 text-cyan-400" />
-                  Agile Collaborator Model
-                </div>
-                <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                  For complex multi-stack engagements, our Founder leads architecture and code review while drawing upon a vetted network of specialized engineering contractors.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-2xl border border-white/10 bg-neutral-900/30 space-y-3">
-                <div className="text-sm font-bold text-white flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-amber-400" />
-                  International Client Experience
-                </div>
-                <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                  Based in Dhaka, Bangladesh, we partner with businesses across the UK, Europe, Australia, and North America — providing clear English communication and synchronous delivery.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <FounderDeliverySection founder={founder} projects={uniqueFounderProjects} />
 
       {/* ========================================================
           8. TESTIMONIALS (Marquee - rendered only if genuine verified reviews exist)
