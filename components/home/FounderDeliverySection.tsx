@@ -1,16 +1,10 @@
 import Link from "next/link";
-import { ArrowUpRight, BriefcaseBusiness, Code2, ExternalLink, FolderKanban, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Code2, ShieldCheck } from "lucide-react";
 import { TiltCard } from "@/components/ui/TiltCard";
 
 interface FounderDeliverySectionProps {
   founder: any;
   projects?: any[];
-}
-
-function formatMetric(metric: any) {
-  if (typeof metric === "string") return metric;
-  if (metric?.label && metric?.value) return `${metric.label}: ${metric.value}`;
-  return String(metric?.value || metric?.label || "");
 }
 
 export function FounderDeliverySection({ founder, projects = [] }: FounderDeliverySectionProps) {
@@ -88,31 +82,6 @@ export function FounderDeliverySection({ founder, projects = [] }: FounderDelive
           </div>
 
           <div className="lg:col-span-7 space-y-4">
-            {projects.length > 0 ? <div className="rounded-2xl border border-white/10 bg-neutral-900/35 p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-4 mb-3">
-                <div><span className="text-[9px] font-mono uppercase tracking-widest text-cyan-300">Portfolio signals</span><h3 className="mt-1 text-base font-bold text-white">Selected delivery</h3></div>
-                <FolderKanban className="h-5 w-5 text-cyan-300" />
-              </div>
-              <div className="space-y-2">
-                {projects.slice(0, 3).map((project: any, index: number) => {
-                  const title = project.title;
-                  const metrics = (project.metrics || []).map(formatMetric).filter(Boolean).slice(0, 2);
-                  const stack = (project.technologies || []).slice(0, 4);
-                  return <article key={`${title}-${index}`} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0"><h4 className="text-sm font-semibold text-white">{title}</h4><p className="mt-1 text-[11px] leading-relaxed text-neutral-400 line-clamp-1">{project.description || project.summary}</p></div>
-                      {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Open ${title}`} className="rounded-lg border border-white/10 p-2 text-neutral-400 hover:text-cyan-200"><ExternalLink className="h-3.5 w-3.5" /></a>}
-                    </div>
-                    {metrics.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{metrics.slice(0, 1).map((metric: string) => <span key={metric} className="rounded-md border border-emerald-400/15 bg-emerald-400/[0.05] px-1.5 py-0.5 text-[9px] font-mono text-emerald-200">{metric}</span>)}</div>}
-                    {stack.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{stack.slice(0, 3).map((technology: string) => <span key={technology} className="text-[8px] font-mono text-neutral-500">{technology}</span>)}</div>}
-                  </article>;
-                })}
-              </div>
-            </div> : <div className="rounded-3xl border border-white/10 bg-neutral-900/35 p-6 sm:p-8">
-              <h3 className="text-lg font-bold text-white">Delivery experience</h3>
-              <div className="mt-5 space-y-4">{experience.slice(0, 3).map((role: any, index: number) => <div key={`${role.company}-${index}`} className="border-l border-cyan-300/30 pl-4"><div className="text-sm font-semibold text-white">{role.role} · {role.company}</div><div className="text-[10px] font-mono text-cyan-200">{role.period}</div><p className="mt-1 text-xs leading-relaxed text-neutral-400">{role.description}</p></div>)}</div>
-            </div>}
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="p-3 rounded-xl border border-white/10 bg-neutral-900/30 space-y-1.5">
                 <div className="text-sm font-bold text-white flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-400" /> Direct technical accountability</div>
