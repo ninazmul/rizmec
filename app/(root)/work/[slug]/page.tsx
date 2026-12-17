@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { getPublishedProjectBySlug } from "@/lib/actions/project.actions";
+import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
 import { FOUNDER_INFO } from "@/constants/verifiedData";
 
 interface Props {
@@ -53,8 +54,9 @@ export default async function ProjectDetailPage({ params }: Props) {
   const project = res.data;
 
   return (
-    <div className="min-h-screen text-neutral-100 relative overflow-hidden pt-32 sm:pt-36 pb-24">
+    <div className="min-h-screen bg-[#09090b] text-neutral-100 relative overflow-hidden pt-32 sm:pt-36 pb-24">
       {/* Background Cyber Glow */}
+      <CyberGlowMesh intensity="low" />
 
       {/* ── TOP NAV / BACK BREADCRUMB ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 relative z-10">

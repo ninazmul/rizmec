@@ -6,7 +6,7 @@
     "dev": "NEXT_TEST_WASM=1 next dev --webpack",
     "build": "NEXT_TEST_WASM=1 next build --webpack",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "next lint"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.4.3",
@@ -25,8 +25,6 @@
     "@radix-ui/react-tabs": "^1.1.2",
     "@radix-ui/react-toast": "^1.2.4",
     "@radix-ui/react-tooltip": "^1.1.6",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/typography": "^0.5.16",
     "@tiptap/core": "^3.34.0",
     "@tiptap/extension-blockquote": "^3.34.0",
@@ -60,7 +58,6 @@
     "react-icons": "^5.4.0",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
-    "three": "^0.187.0",
     "uploadthing": "^7.4.1",
     "zod": "^4.4.3"
   },

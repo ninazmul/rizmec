@@ -1,48 +1,251 @@
+import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Sparkles } from "lucide-react";
 import RizmecLogo from "./RizmecLogo";
+import { ArrowUpRight, Globe, Sparkles } from "lucide-react";
 import { CopyCodeButton } from "./CopyCodeButton";
 
-const groups = [
-  { title: "Explore", links: [{ label: "Services", href: "/services" }, { label: "Work", href: "/work" }, { label: "Products", href: "/products" }, { label: "About", href: "/about" }] },
-  { title: "Company", links: [{ label: "Founder profile", href: "/p/ninazmul" }, { label: "Contact", href: "/contact" }, { label: "Client portal", href: "/dashboard" }] },
-  { title: "Legal", links: [{ label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }, { label: "Security", href: "/security" }] },
-];
+// Inline SVGs for social icons not available in this lucide-react version
+const GithubIcon = ({ className }: { className?: string }) => (
+  <svg
+    className={className}
+    fill="currentColor"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <path
+      fillRule="evenodd"
+      d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+      clipRule="evenodd"
+    />
+  </svg>
+);
+
+const LinkedinIcon = ({ className }: { className?: string }) => (
+  <svg
+    className={className}
+    fill="currentColor"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+  </svg>
+);
+
+const TwitterXIcon = ({ className }: { className?: string }) => (
+  <svg
+    className={className}
+    fill="currentColor"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
 
 export default function PublicFooter() {
+  const capabilities = [
+    { label: "Custom Software Engineering", href: "/services" },
+    { label: "Business Platforms & ERP", href: "/services" },
+    { label: "AI & Workflow Automation", href: "/services" },
+    { label: "Education Technology", href: "/services" },
+    { label: "API & System Integration", href: "/services" },
+    { label: "Software Maintenance", href: "/services" },
+    { label: "Video Ads", href: "/ads" },
+  ];
+
+  const products = [
+    { label: "Business Operations Core", href: "/products" },
+    { label: "Education Partner Platform", href: "/products" },
+    { label: "Workflow Integration Gateway", href: "/products" },
+    { label: "All Solution Blueprints", href: "/products" },
+  ];
+
+  const company = [
+    { label: "About Rizmec", href: "/about" },
+    { label: "Founder & Architect", href: "/p/ninazmul" },
+    { label: "Selected Case Studies", href: "/work" },
+    { label: "Project Inquiries", href: "/contact" },
+    { label: "Client Portal", href: "/dashboard" },
+  ];
+
+  const legal = [
+    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Terms of Engineering", href: "/terms" },
+    { label: "Security & Governance", href: "/security" },
+  ];
+
   return (
-    <footer className="mt-auto border-t border-white/10 bg-[#09090B]/60">
-      <div className="site-container py-14 sm:py-16">
-        <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-12">
-          <div className="space-y-5 md:col-span-5">
-          <RizmecLogo variant="white" size="md" showWordmark />
-            <p className="max-w-sm text-sm leading-6 text-[#A6A6B0]">Founder-led engineering for business platforms, software systems, and workflow automation.</p>
-            <a href="mailto:hello@rizmec.com" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#F4F2EE] hover:text-[#D9B978]">hello@rizmec.com <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></a>
-            <div className="flex gap-3 pt-1 text-sm">
-              <a className="rounded-full border border-white/15 px-4 py-2 text-[#A6A6B0] hover:border-white/30 hover:text-[#F4F2EE]" href="https://github.com/rizmec" target="_blank" rel="noreferrer">GitHub</a>
-              <a className="rounded-full border border-white/15 px-4 py-2 text-[#A6A6B0] hover:border-white/30 hover:text-[#F4F2EE]" href="https://www.linkedin.com/company/rizmec" target="_blank" rel="noreferrer">LinkedIn</a>
-              <a className="rounded-full border border-white/15 px-4 py-2 text-[#A6A6B0] hover:border-white/30 hover:text-[#F4F2EE]" href="https://x.com/rizmec_tech" target="_blank" rel="noreferrer">X</a>
+    <footer className="bg-black text-neutral-400 border-t border-white/10 pt-20 pb-12 print:hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top Tier: Brand Statement & Coordinates */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-16 border-b border-white/10">
+          <div className="lg:col-span-5 space-y-6">
+            <RizmecLogo variant="white" size="lg" showTagline={true} />
+            <p className="text-neutral-400 text-sm leading-relaxed max-w-md font-sans">
+              RIZMEC engineers digital infrastructure that helps businesses
+              operate, automate, and scale. We build custom software, business
+              platforms, and intelligent automation systems for international
+              clients.
+            </p>
+            <div className="flex items-center gap-4 text-neutral-400">
+              <a
+                href="https://github.com/ninazmul"
+                target="_blank"
+                rel="noreferrer"
+                className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:text-white hover:border-white/40 transition-colors"
+                aria-label="GitHub"
+              >
+                <GithubIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="https://linkedin.com/company/rizmec"
+                target="_blank"
+                rel="noreferrer"
+                className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:text-white hover:border-white/40 transition-colors"
+                aria-label="LinkedIn"
+              >
+                <LinkedinIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="https://x.com/rizmec_tech"
+                target="_blank"
+                rel="noreferrer"
+                className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:text-white hover:border-white/40 transition-colors"
+                aria-label="X (Twitter)"
+              >
+                <TwitterXIcon className="w-4 h-4" />
+              </a>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
-            {groups.map((group) => <div key={group.title}>
-              <h2 className="mb-4 text-sm font-semibold text-[#F4F2EE]">{group.title}</h2>
-              <ul className="space-y-3">{group.links.map((link) => <li key={link.href}><Link href={link.href} className="text-sm text-[#A6A6B0] transition-colors hover:text-[#F4F2EE]">{link.label}</Link></li>)}</ul>
-            </div>)}
+
+          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+            <div>
+              <h4 className="text-xs font-mono tracking-widest text-white uppercase mb-5 font-semibold">
+                Capabilities
+              </h4>
+              <ul className="space-y-3 text-xs">
+                {capabilities.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.href}
+                      className="hover:text-white transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-mono tracking-widest text-white uppercase mb-5 font-semibold">
+                Platforms &amp; Blueprints
+              </h4>
+              <ul className="space-y-3 text-xs">
+                {products.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.href}
+                      className="hover:text-white transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-mono tracking-widest text-white uppercase mb-5 font-semibold">
+                Company
+              </h4>
+              <ul className="space-y-3 text-xs">
+                {company.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.href}
+                      className="hover:text-white transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 border-b border-white/10 py-7 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex items-center gap-2 text-sm text-[#A6A6B0]"><MapPin aria-hidden="true" className="h-4 w-4 text-[#D9B978]" /> Dhaka, Bangladesh · Working globally</div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[#A6A6B0]">
-            <a href="https://www.hostinger.com?REFERRALCODE=RIZMEC" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-[#F4F2EE]"><img src="/assets/hostinger/Badge_brand_dark_320×120.png" alt="Hostinger official partner" width="80" height="30" className="h-[30px] w-20 object-contain" /> Hosting partner</a>
-            <span aria-hidden="true">·</span><span>Code <CopyCodeButton code="RIZMEC" /></span>
-            <span className="hidden sm:inline" aria-hidden="true">·</span><a href="https://www.hostinger.com?REFERRALCODE=RIZMEC" target="_blank" rel="noopener noreferrer" className="text-[#D9B978] hover:text-[#F4F2EE]">Explore offer <ArrowUpRight aria-hidden="true" className="inline h-3 w-3" /></a>
+        {/* Middle Tier: Global Locations */}
+        <div className="py-8 border-b border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-neutral-400">
+          <div className="flex items-center gap-2">
+            <Globe className="w-3.5 h-3.5 text-neutral-400" />
+            <span>OPERATING BASE:</span>
+          </div>
+          <div className="flex flex-wrap gap-6 text-neutral-400">
+            <span title="Gazipur 1750, Dhaka, Bangladesh">
+              DHAKA, BANGLADESH [23.81° N, 90.41° E] // SERVING CLIENTS GLOBALLY
+            </span>
           </div>
         </div>
-        <div className="flex flex-col gap-3 pt-6 text-xs text-[#777780] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} RIZMEC. From algorithms to engineered intelligence.</p>
-          <p className="inline-flex items-center gap-2"><Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-[#D9B978]" /> Designed and built in Bangladesh</p>
+
+        {/* Hostinger Official Partner Tier */}
+        <div className="py-6 border-b border-white/10">
+          <div className="rounded-xl border border-white/10 bg-gradient-to-r from-[#673DE6]/10 via-neutral-950 to-[#673DE6]/10 p-4 sm:px-5 sm:py-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+              <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+                <a
+                  href="https://www.hostinger.com?REFERRALCODE=RIZMEC"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Hostinger Official Partner"
+                  className="shrink-0"
+                >
+                  <img
+                    src="/assets/hostinger/Badge_brand_dark_320×120.png"
+                    alt="Hostinger Official Partner"
+                    width="120"
+                    height="45"
+                    className="w-28 h-auto hover:opacity-90 transition-opacity"
+                  />
+                </a>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 text-xs text-neutral-400">
+                  <Sparkles className="w-3.5 h-3.5 text-[#9D80F4] shrink-0" />
+                  <span>
+                    <span className="text-white font-bold">EXTRA 20% OFF</span> — use code{" "}
+                    <CopyCodeButton code="RIZMEC" />
+                  </span>
+                </div>
+              </div>
+              <a
+                href="https://www.hostinger.com?REFERRALCODE=RIZMEC"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-2 rounded-full bg-[#673DE6] text-white font-mono text-[11px] sm:text-[10px] font-semibold tracking-widest uppercase hover:bg-[#5A32CC] active:scale-95 transition-all shadow shadow-[#673DE6]/20 group shrink-0"
+              >
+                <span>Get 20% Off</span>
+                <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Tier: Copyright & Legal */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
+          <div>
+            &copy; {new Date().getFullYear()} RIZMEC. All rights
+            reserved. From Algorithms to Engineered Intelligence.
+          </div>
+          <div className="flex items-center gap-6">
+            {legal.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="hover:text-neutral-300 transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

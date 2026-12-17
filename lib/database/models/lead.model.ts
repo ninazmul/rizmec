@@ -40,7 +40,7 @@ const LeadSchema = new Schema<ILead>(
   {
     name: { type: String, required: true, trim: true },
     company: { type: String, default: "", trim: true },
-    email: { type: String, default: "", lowercase: true, trim: true, index: true },
+    email: { type: String, required: true, lowercase: true, trim: true, index: true },
     phone: { type: String, default: "" },
     country: { type: String, default: "" },
     source: {

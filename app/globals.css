@@ -5,40 +5,33 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.5%;
-    --foreground: 40 12% 94%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 5%;
 
-    --card: 240 6% 8%;
-    --card-foreground: 40 12% 94%;
+    --card: 0 0% 98%;
+    --card-foreground: 0 0% 5%;
 
-    --popover: 240 6% 8%;
-    --popover-foreground: 40 12% 94%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 5%;
 
-    --primary: 44 52% 66%;
-    --primary-foreground: 240 10% 4%;
+    --primary: 0 0% 5%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 5% 11%;
-    --secondary-foreground: 40 12% 94%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 12%;
 
-    --muted: 240 5% 11%;
-    --muted-foreground: 240 5% 68%;
+    --muted: 0 0% 92%;
+    --muted-foreground: 0 0% 40%;
 
-    --accent: 240 5% 11%;
-    --accent-foreground: 40 12% 94%;
+    --accent: 0 0% 92%;
+    --accent-foreground: 0 0% 10%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 5% 17%;
-    --input: 240 5% 17%;
-    --ring: 44 52% 66%;
-    --obsidian: #09090b;
-    --graphite: #131317;
-    --hairline: #2a2a31;
-    --ivory: #f4f2ee;
-    --ash: #a6a6b0;
-    --champagne: #d9b978;
-    --steel-glass: #afc3e0;
+    --border: 0 0% 88%;
+    --input: 0 0% 88%;
+    --ring: 0 0% 10%;
 
     --radius: 0.5rem;
 
@@ -54,20 +47,6 @@
 
   /* Default Dark Mode & Explicit Dark Class */
   .dark {
-    --background: 240 10% 3.5%;
-    --foreground: 40 12% 94%;
-    --card: 240 6% 8%;
-    --card-foreground: 40 12% 94%;
-    --popover: 240 6% 8%;
-    --popover-foreground: 40 12% 94%;
-    --primary: 44 52% 66%;
-    --primary-foreground: 240 10% 4%;
-    --secondary: 240 5% 11%;
-    --secondary-foreground: 40 12% 94%;
-    --muted: 240 5% 11%;
-    --muted-foreground: 240 5% 68%;
-    --accent: 240 5% 11%;
-    --accent-foreground: 40 12% 94%;
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
 
@@ -107,26 +86,6 @@
   }
 }
 
-.dark {
-  --background: 240 10% 3.5%;
-  --foreground: 40 12% 94%;
-  --card: 240 6% 8%;
-  --card-foreground: 40 12% 94%;
-  --popover: 240 6% 8%;
-  --popover-foreground: 40 12% 94%;
-  --primary: 44 52% 66%;
-  --primary-foreground: 240 10% 4%;
-  --secondary: 240 5% 11%;
-  --secondary-foreground: 40 12% 94%;
-  --muted: 240 5% 11%;
-  --muted-foreground: 240 5% 68%;
-  --accent: 240 5% 11%;
-  --accent-foreground: 40 12% 94%;
-  --border: 240 5% 17%;
-  --input: 240 5% 17%;
-  --ring: 44 52% 66%;
-}
-
 /* Reset & Global */
 * {
   box-sizing: border-box;
@@ -135,15 +94,13 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: dark light;
   scroll-behavior: smooth;
 }
 
 body {
-  background: var(--obsidian);
-  color: var(--ivory);
-  font-family: var(--font-body), var(--font-bengali), system-ui, sans-serif;
-  font-size: 16px;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -151,44 +108,9 @@ body {
 
 /* Headings with technical precision matching the RIZMEC logo */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display), var(--font-bengali), system-ui, sans-serif;
+  font-family: var(--font-space), var(--font-inter), system-ui, sans-serif;
   letter-spacing: -0.025em;
 }
-
-:focus-visible { outline: 2px solid var(--champagne); outline-offset: 3px; }
-.site-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: var(--obsidian); }
-.site-backdrop::before {
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 70% 54% at 72% 4%, rgba(43,89,125,.18), transparent 72%), radial-gradient(ellipse 42% 30% at 4% 38%, rgba(34,93,105,.09), transparent 75%), radial-gradient(ellipse 54% 36% at 92% 76%, rgba(28,58,84,.08), transparent 78%);
-}
-.site-backdrop::after {
-  content: ""; position: absolute; inset: 0;
-  background-image: linear-gradient(to right, rgba(175,195,224,.026) 1px, transparent 1px), linear-gradient(to bottom, rgba(175,195,224,.026) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 82% 62% at 50% 12%, #000 15%, transparent 100%);
-}
-.site-shell { position: relative; z-index: 1; min-height: 100vh; isolation: isolate; color: var(--ivory); }
-.site-shell > :is(header, main, footer) { position: relative; z-index: 1; }
-.site-container { width: min(100% - 2.5rem, 1320px); margin-inline: auto; }
-.site-section { padding-block: clamp(4.5rem, 8vw, 8rem); border-top: 1px solid rgba(175,195,224,.12); }
-.surface-card { background: rgba(19,19,23,.78); border: 1px solid rgba(175,195,224,.14); border-radius: 1.25rem; }
-.eyebrow { color: var(--champagne); font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-.text-secondary { color: var(--ash); }
-.btn-primary { background: var(--champagne); color: var(--obsidian); transition: background-color .2s ease, transform .2s ease; }
-.btn-primary:hover { background: #e7cc8b; transform: translateY(-1px); }
-.site-shell :is(.text-cyan-300,.text-cyan-400,.text-emerald-300,.text-emerald-400,.text-sky-300,.text-sky-400,.text-blue-300,.text-blue-400,.text-indigo-300,.text-indigo-400,.text-amber-300,.text-amber-400,.text-purple-300,.text-purple-400) { color: var(--champagne) !important; }
-.site-shell :is(.border-cyan-500\/30,.border-cyan-500\/20,.border-emerald-500\/20,.border-indigo-500\/20,.border-white\/15,.border-white\/20) { border-color: rgba(175,195,224,.16) !important; }
-.site-shell :is(.bg-neutral-900\/30,.bg-neutral-900\/40,.bg-neutral-900\/50,.bg-neutral-900\/60,.bg-neutral-950\/70,.bg-neutral-950\/80) { background-color: rgba(19,19,23,.82) !important; }
-.site-shell :is(.bg-cyan-500\/5,.bg-cyan-500\/10,.bg-cyan-500\/20,.bg-emerald-500\/10,.bg-indigo-500\/10,.bg-sky-500\/10,.bg-amber-500\/10) { background-color: rgba(217,185,120,.07) !important; }
-.site-shell p.text-sm { font-size: 1rem; line-height: 1.65; }
-.site-shell p.text-xs { font-size: .875rem; line-height: 1.55; }
-.site-shell :is(p,li) { text-wrap: pretty; }
-.site-shell .text-chrome { color: var(--ivory) !important; background: none !important; -webkit-text-fill-color: var(--ivory) !important; }
-.site-shell .tech-grid { opacity: .3; }
-.site-shell .perspective-1000 > div { transform: none !important; }
-.site-shell .perspective-1000 > div > .absolute { display: none; }
-.site-shell .btn-shimmer::before,.site-shell .btn-shimmer::after { animation: none !important; }
-@media (max-width: 640px) { .site-container { width: min(100% - 2rem, 1320px); } }
 
 /* Hide scrollbar utility for horizontal pill strips */
 .no-scrollbar::-webkit-scrollbar {

@@ -12,7 +12,7 @@ export default function AdsPage() {
   const playlistId = 'PLE5kaJHpWsA0';
 
   return (
-    <div className="relative min-h-screen text-white overflow-hidden">
+    <div className="relative min-h-screen bg-[#09090b] text-white overflow-hidden">
       {/* Ambient glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-red-500/[0.06] blur-[200px] rounded-full pointer-events-none" />
 

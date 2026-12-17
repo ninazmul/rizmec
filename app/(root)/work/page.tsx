@@ -1,34 +1,113 @@
+import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { getPublishedProjects } from "@/lib/actions/project.actions";
-import PublicPageIntro from "@/components/shared/PublicPageIntro";
+import { TiltCard } from "@/components/ui/TiltCard";
+import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
 
 export const revalidate = 60;
+
 export const metadata: Metadata = {
-  title: "Selected work — RIZMEC",
-  description: "A selection of published software and platform case studies by RIZMEC.",
-  alternates: { canonical: "https://rizmec.com/work" },
+  title: "Case Studies & Portfolio — Web Apps & Software Projects",
+  description:
+    "Explore RIZMEC's verified engineering case studies, web development projects, custom software implementations, and autonomous AI systems.",
+  keywords: [
+    "RIZMEC portfolio",
+    "RIZMEC case studies",
+    "web development portfolio",
+    "software engineering projects",
+    "custom software case studies",
+  ],
+  alternates: {
+    canonical: "https://rizmec.com/work",
+  },
 };
 
 export default async function WorkCatalogPage() {
   const res = await getPublishedProjects();
   const projects = res.success ? res.data : [];
-  return <div className="site-container space-y-14 pb-24 pt-32 sm:pt-40">
-    <PublicPageIntro eyebrow="Selected work" title="Software that starts with a real operating problem." description="Browse published project details to see the challenge, what was built and the outcomes recorded for each engagement." />
-    {projects.length ? <div className="space-y-5">{projects.map((project: any, index: number) => <article key={project.slug} className="grid overflow-hidden rounded-2xl border border-white/10 bg-[#131317] lg:grid-cols-12">
-      <div className={`relative min-h-[240px] bg-[#09090B] lg:col-span-5 ${index % 2 ? "lg:order-2" : ""}`}><img src={project.thumbnail} alt={`${project.title} project preview`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/55 to-transparent" /></div>
-      <div className={`flex flex-col justify-center p-6 sm:p-9 lg:col-span-7 ${index % 2 ? "lg:order-1" : ""}`}>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#A6A6B0]"><span>{project.industry}</span>{project.clientName && <span>{project.clientName}</span>}</div>
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#F4F2EE] sm:text-3xl">{project.title}</h2>
-        <p className="mt-3 text-sm leading-6 text-[#A6A6B0]">{project.challenge || project.summary}</p>
-        {project.solution && <p className="mt-3 text-sm leading-6 text-[#D8D7D2]">{project.solution}</p>}
-        {project.results && <p className="mt-4 flex gap-2 text-sm leading-6 text-[#D9B978]"><Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />{project.results}</p>}
-        {!!project.metrics?.length && <ul className="mt-5 flex flex-wrap gap-2">{project.metrics.map((metric: any) => <li key={metric.label} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-[#D8D7D2]"><strong className="text-[#F4F2EE]">{metric.value}</strong> {metric.label}</li>)}</ul>}
-        {!!project.technologies?.length && <p className="mt-4 text-xs text-[#777780]">{project.technologies.join(" · ")}</p>}
-        <Link href={`/work/${project.slug}`} className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-[#F4F2EE] hover:text-[#D9B978]">Read case study <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
+
+  return (
+    <div className="relative overflow-hidden pt-36 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+      <CyberGlowMesh intensity="low" />
+
+      {/* Header */}
+      <div className="max-w-3xl space-y-6 relative">
+        <span className="text-xs font-mono tracking-widest text-amber-400 uppercase font-semibold flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+          // Production Case Studies
+        </span>
+        <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white text-chrome">
+          Engineering case studies &amp; real-world projects.
+        </h1>
+        <p className="text-lg sm:text-xl text-neutral-400 font-light leading-relaxed font-sans">
+          Explore our custom software implementations, education technology platforms, and operational systems engineered for real-world reliability.
+        </p>
       </div>
-    </article>)}</div> : <div className="rounded-2xl border border-white/10 bg-[#131317] p-8"><p className="text-[#A6A6B0]">Published case studies will appear here.</p></div>}
-    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-8"><p className="text-sm text-[#A6A6B0]">Have a similar problem to solve?</p><Link href="/contact" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#D9B978] hover:text-[#F4F2EE]">Start a conversation <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></div>
-  </div>;
+
+      {/* Projects List with 3D Tilt */}
+      <div className="space-y-12 relative">
+        {projects.map((project: any) => (
+          <TiltCard key={project.slug} maxTilt={4} glareOpacity={0.12}>
+            <div className="p-8 sm:p-12 rounded-3xl border border-white/10 bg-neutral-900/50 backdrop-blur-2xl hover:border-white/30 transition-all grid grid-cols-1 lg:grid-cols-12 gap-8 items-center group">
+              <div className="lg:col-span-7 space-y-6">
+                <div className="flex items-center gap-3 text-xs font-mono text-neutral-400">
+                  <span className="text-white uppercase font-bold px-2.5 py-1 rounded bg-white/5 border border-white/10">
+                    {project.clientName}
+                  </span>
+                  <span>//</span>
+                  <span className="text-cyan-300">{project.industry}</span>
+                </div>
+
+                <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight group-hover:text-white transition-colors">
+                  {project.title}
+                </h2>
+
+                <p className="text-sm text-neutral-400 leading-relaxed">
+                  {project.summary}
+                </p>
+
+                {/* Metrics */}
+                <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/10">
+                  {(project.metrics || []).map((m: any) => (
+                    <div
+                      key={m.label}
+                      className="p-3 rounded-xl bg-white/[0.02] border border-white/5"
+                    >
+                      <div className="text-xl sm:text-2xl font-black text-white font-mono">
+                        {m.value}
+                      </div>
+                      <div className="text-[11px] text-neutral-400 font-mono uppercase mt-0.5">
+                        {m.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-2">
+                  <Link
+                    href={`/work/${project.slug}`}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-black font-mono text-xs font-bold tracking-widest uppercase btn-shimmer btn-glow group/btn"
+                  >
+                    <span>Read Full Case Study</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 relative aspect-video rounded-2xl overflow-hidden border border-white/15 bg-neutral-950 shadow-2xl">
+                <img
+                  src={project.thumbnail}
+                  alt={project.title}
+                  className="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+              </div>
+            </div>
+          </TiltCard>
+        ))}
+      </div>
+    </div>
+  );
 }

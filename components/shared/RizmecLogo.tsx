@@ -9,7 +9,7 @@ interface RizmecLogoProps {
   size?: "sm" | "md" | "lg" | "xl";
   showWordmark?: boolean;
   showTagline?: boolean;
-  href?: string | null;
+  href?: string;
   iconOnly?: boolean;
 }
 
@@ -63,8 +63,8 @@ export default function RizmecLogo({
         alt="RIZMEC Logo"
         height={currentSize.h}
         width={iconOnly ? currentSize.h : currentSize.h * 5}
-        className="object-contain shrink-0"
-        style={{ height: currentSize.h, width: iconOnly ? currentSize.h : currentSize.h * 5 }}
+        className="h-auto w-auto object-contain shrink-0"
+        style={{ height: currentSize.h, width: "auto" }}
         priority
         unoptimized
       />
@@ -82,7 +82,7 @@ export default function RizmecLogo({
     return (
       <Link
         href={href}
-        className="inline-block group rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9B978]"
+        className="inline-block group focus:outline-none"
         aria-label="RIZMEC Home"
       >
         {logoContent}

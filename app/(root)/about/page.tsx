@@ -3,14 +3,20 @@ import Link from "next/link";
 import { Metadata } from "next";
 import {
   ArrowUpRight,
+  ShieldCheck,
+  Cpu,
+  Code2,
+  Globe2,
+  Sparkles,
+  Terminal,
+  CheckCircle2,
   ExternalLink,
   BookOpen,
   Binary,
 } from "lucide-react";
 import { TiltCard } from "@/components/ui/TiltCard";
-import { FOUNDER_INFO } from "@/constants/verifiedData";
-import { getTeamMemberBySlug } from "@/lib/actions/team.actions";
-import FounderDeliverySection from "@/components/home/FounderDeliverySection";
+import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
+import { COMPANY_IDENTITY, FOUNDER_INFO } from "@/constants/verifiedData";
 
 export const revalidate = 60;
 
@@ -33,19 +39,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AboutPage() {
-  const founderRes = await getTeamMemberBySlug(FOUNDER_INFO.slug);
-  const founder = founderRes.success && founderRes.data?.published !== false
-    ? founderRes.data || FOUNDER_INFO
-    : null;
+export default function AboutPage() {
   return (
-    <div className="site-container relative space-y-16 overflow-hidden pb-24 pt-32 sm:pt-40">
+    <div className="relative overflow-hidden pt-36 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
+      <CyberGlowMesh intensity="low" />
 
       {/* Header */}
       <div className="max-w-3xl space-y-6 relative">
         <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          About RIZMEC
+          // About RIZMEC
         </span>
         <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white text-chrome">
           Engineering digital infrastructure that helps businesses scale.
@@ -61,7 +64,7 @@ export default async function AboutPage() {
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="font-mono text-xs tracking-widest text-neutral-300 uppercase">
-              RIZMEC philosophy
+              THE RIZMEC PHILOSOPHY
             </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight text-chrome">
@@ -84,7 +87,7 @@ export default async function AboutPage() {
           <div>
             <span className="text-xs font-mono tracking-widest text-cyan-400 uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              Algorithmic heritage and etymology
+              // Algorithmic Heritage &amp; Etymology
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-2 text-chrome">
               The Genesis of Our Name
@@ -143,7 +146,7 @@ export default async function AboutPage() {
               <div className="lg:col-span-5 space-y-4">
                 <div className="p-6 rounded-2xl border border-white/10 bg-neutral-950/70 backdrop-blur-xl space-y-6">
                   <div className="text-xs font-mono uppercase tracking-wider text-neutral-400 flex items-center justify-between">
-                    <span>Etymology lineage</span>
+                    <span>// Etymology Lineage</span>
                     <span className="text-cyan-400 font-semibold">9th c. &rarr; Present</span>
                   </div>
 
@@ -200,7 +203,7 @@ export default async function AboutPage() {
         <div>
           <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Core principles
+            // Core Principles
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-2 text-chrome">
             How We Approach Software
@@ -260,7 +263,137 @@ export default async function AboutPage() {
         </div>
       </TiltCard>
 
-      {founder && <section className="site-section"><div className="site-container"><FounderDeliverySection founder={founder} /></div></section>}
+      {/* Founder & Leadership Showcase (Founder-Only) */}
+      <div className="space-y-12 relative">
+        <div>
+          <span className="text-xs font-mono tracking-widest text-cyan-400 uppercase font-semibold flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+            // Leadership
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-2 text-chrome">
+            Founder &amp; Engineering Direction
+          </h2>
+          <p className="text-sm text-neutral-400 mt-2 font-sans max-w-2xl">
+            Rizmec operates as an ambitious, founder-led software engineering company. Every architectural decision, schema design, and technical delivery is directly governed by our Founder &amp; Chief Architect.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* Founder Card */}
+          <div className="lg:col-span-7">
+            <TiltCard maxTilt={6} glareOpacity={0.15}>
+              <div className="p-8 sm:p-10 rounded-3xl border border-white/15 bg-neutral-900/50 backdrop-blur-2xl space-y-6 shadow-2xl">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                  <div className="w-24 h-24 rounded-2xl overflow-hidden border border-white/20 bg-neutral-950 shrink-0">
+                    <img
+                      src={FOUNDER_INFO.avatar}
+                      alt={FOUNDER_INFO.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-xs font-mono text-emerald-400 uppercase tracking-widest font-semibold">
+                        Founder &amp; Chief Architect
+                      </span>
+                    </div>
+                    <h3 className="text-2xl font-bold text-white mt-1">
+                      {FOUNDER_INFO.name}
+                    </h3>
+                    <p className="text-xs font-mono text-cyan-300 mt-0.5">
+                      {FOUNDER_INFO.title}, {COMPANY_IDENTITY.name}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-sm text-neutral-300 leading-relaxed font-sans">
+                  {FOUNDER_INFO.bio}
+                </p>
+
+                <div className="space-y-3 pt-2">
+                  <div className="text-xs font-mono text-neutral-400 uppercase tracking-wider">
+                    Core Specializations
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {FOUNDER_INFO.technologies.slice(0, 6).map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-3 py-1 rounded text-xs font-mono bg-white/5 text-neutral-200 border border-white/10"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                  <Link
+                    href={`/p/${FOUNDER_INFO.slug}`}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-black font-mono text-xs font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-colors"
+                  >
+                    <span>View Founder Dossier</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+
+                  <div className="flex items-center gap-3 text-xs font-mono text-neutral-400">
+                    <a
+                      href={FOUNDER_INFO.socialLinks.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-white transition-colors"
+                    >
+                      GitHub
+                    </a>
+                    <span>/</span>
+                    <a
+                      href={FOUNDER_INFO.socialLinks.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-white transition-colors"
+                    >
+                      LinkedIn
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </TiltCard>
+          </div>
+
+          {/* Founder Delivery Model Box */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="p-6 rounded-2xl border border-white/10 bg-neutral-900/30 space-y-3">
+              <div className="text-sm font-bold text-white flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                Senior Technical Ownership
+              </div>
+              <p className="text-xs text-neutral-400 font-sans leading-relaxed">
+                Your technical requirements are scoped, modeled, and architected directly by our Founder &amp; Chief Architect. You work directly with technical leadership without corporate overhead or fragmented agency delegation.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-white/10 bg-neutral-900/30 space-y-3">
+              <div className="text-sm font-bold text-white flex items-center gap-2">
+                <Code2 className="w-4 h-4 text-cyan-400" />
+                Defensive First-Principles Code
+              </div>
+              <p className="text-xs text-neutral-400 font-sans leading-relaxed">
+                Every codebase is built with strict TypeScript typing, declarative schema validations, cryptographic public tokens, and defensive database access patterns for robust production stability.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-white/10 bg-neutral-900/30 space-y-3">
+              <div className="text-sm font-bold text-white flex items-center gap-2">
+                <Globe2 className="w-4 h-4 text-indigo-400" />
+                International Commercial Readiness
+              </div>
+              <p className="text-xs text-neutral-400 font-sans leading-relaxed">
+                Engineered for global B2B operations: asynchronous workflows, localized data compliance, automated email notifications, and auditable client lifecycle portals.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

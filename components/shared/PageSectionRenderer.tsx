@@ -32,9 +32,9 @@ export default function PageSectionRenderer({ sections }: Props) {
 
   return (
     <div className="space-y-16 my-12">
-      {activeSections.map((section, index) => {
+      {activeSections.map((section) => {
         return (
-          <div key={section.id || `${section.type}-${index}`}>
+          <div key={section.id || Math.random().toString()}>
             {renderSection(section)}
           </div>
         );
@@ -496,9 +496,9 @@ function StatCardsSection({ section }: { section: IPageSection }) {
    ========================================================================= */
 function AccordionSection({ section }: { section: IPageSection }) {
   const items = section.accordion || [];
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
   if (items.length === 0) return null;
+
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <section className="my-10 max-w-4xl mx-auto">

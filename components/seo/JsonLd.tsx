@@ -1,6 +1,7 @@
 import React from "react";
 
-const baseUrl = "https://rizmec.com";
+const baseUrl =
+  process.env.NEXT_PUBLIC_APP_URL || "https://rizmec.com";
 
 /**
  * Organization + WebSite + ProfessionalService JSON-LD structured data.
@@ -26,7 +27,7 @@ export default function JsonLd() {
       width: 512,
       height: 512,
     },
-    image: `${baseUrl}/assets/images/rizmec-social.png`,
+    image: `${baseUrl}/assets/images/rizmec-icon.png`,
     description:
       "Rizmec engineers digital infrastructure that helps businesses operate, automate, and scale. We build custom software, business platforms, and practical intelligent automation systems.",
     slogan: "From Algorithms to Engineered Intelligence.",
@@ -150,6 +151,14 @@ export default function JsonLd() {
     publisher: {
       "@id": `${baseUrl}/#organization`,
     },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `https://www.google.com/search?q=site:rizmec.com+{search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
     inLanguage: "en-US",
   };
 
@@ -158,9 +167,9 @@ export default function JsonLd() {
     "@type": "WebPage",
     "@id": `${baseUrl}/#webpage`,
     url: baseUrl,
-    name: "RIZMEC — Business software built around how you work",
+    name: "RIZMEC — Web Development Agency | Software & AI Engineering Company",
     description:
-      "RIZMEC designs and builds business platforms, ERPs and workflow automation for schools, service businesses and growing teams.",
+      "RIZMEC is a leading web development agency and software engineering company specializing in custom web apps, AI solutions, SaaS platforms, mobile apps, cloud infrastructure, and full-stack development.",
     isPartOf: {
       "@id": `${baseUrl}/#website`,
     },
