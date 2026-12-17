@@ -10,7 +10,8 @@ export default function PublicRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#09090b] text-neutral-100 selection:bg-white selection:text-black">
+    <div className="site-shell flex min-h-screen flex-col selection:bg-[#D9B978] selection:text-[#09090B]">
+      <div className="site-backdrop" aria-hidden="true" />
       <PublicHeader />
       <main className="flex-1">{children}</main>
       <PublicFooter />

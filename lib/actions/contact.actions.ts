@@ -30,6 +30,7 @@ export async function submitContactMessage(data: {
 
     const cleanName = data.name?.trim();
     const cleanEmail = data.email?.trim().toLowerCase();
+    const cleanPhone = data.phone?.trim();
     const cleanMessage = data.message?.trim();
 
     if (!cleanName || cleanName.length < 2) {
@@ -37,8 +38,11 @@ export async function submitContactMessage(data: {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!cleanEmail || !emailRegex.test(cleanEmail)) {
-      return { success: false, error: "Please provide a valid business email address." };
+    if (cleanEmail && !emailRegex.test(cleanEmail)) {
+      return { success: false, error: "Please provide a valid email address." };
+    }
+    if (!cleanEmail && !cleanPhone) {
+      return { success: false, error: "Please add an email address or WhatsApp number so we can reply." };
     }
 
     if (!cleanMessage || cleanMessage.length < 10) {
@@ -46,7 +50,7 @@ export async function submitContactMessage(data: {
     }
 
     // Optional Clerk session integration if user is logged in
-    let resolvedEmail = cleanEmail;
+    let resolvedEmail = cleanEmail || "";
     try {
       const { userId } = await auth();
       if (userId) {
@@ -55,7 +59,7 @@ export async function submitContactMessage(data: {
           clerkUser?.emailAddresses?.find(
             (e) => e.id === clerkUser.primaryEmailAddressId,
           )?.emailAddress || clerkUser?.emailAddresses?.[0]?.emailAddress;
-        if (primary) resolvedEmail = primary.toLowerCase();
+        if (primary && cleanEmail) resolvedEmail = primary.toLowerCase();
       }
     } catch {
       // Unauthenticated submission is completely valid
@@ -67,7 +71,7 @@ export async function submitContactMessage(data: {
       name: cleanName,
       company: data.company?.trim() || "",
       email: resolvedEmail,
-      phone: data.phone?.trim() || "",
+      phone: cleanPhone || "",
       website: data.website?.trim() || "",
       country: data.country?.trim() || "",
       service: data.service || "Custom Software Engineering",

@@ -51,7 +51,7 @@ export default function ContactForm() {
     });
     setLoading(false);
     if (res.success) {
-      toast.success("Message sent successfully! We will get back to you within 24 hours.");
+      toast.success("Message received. We will follow up using the contact details you provided.");
       setMessage("");
       setSubject("");
       setPhone("");

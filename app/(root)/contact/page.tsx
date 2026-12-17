@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
-  ArrowUpRight,
   CheckCircle2,
   Send,
   ShieldCheck,
@@ -24,7 +23,7 @@ import {
 } from "@/constants/verifiedData";
 
 export default function ContactPage() {
-  const { user, isLoaded, isSignedIn } = useUser();
+  const { user, isSignedIn } = useUser();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
@@ -32,6 +31,7 @@ export default function ContactPage() {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    phone: "",
     company: "",
     website: "",
     country: "",
@@ -41,26 +41,6 @@ export default function ContactPage() {
     message: "",
     hp: "", // Anti-spam honeypot
   });
-
-  // Automatically pre-fill authenticated Clerk user information if present
-  useEffect(() => {
-    if (isLoaded && user) {
-      const primaryEmail =
-        user.primaryEmailAddress?.emailAddress ||
-        user.emailAddresses?.[0]?.emailAddress ||
-        "";
-      const fullName =
-        user.fullName ||
-        [user.firstName, user.lastName].filter(Boolean).join(" ") ||
-        "";
-
-      setForm((prev) => ({
-        ...prev,
-        email: prev.email || primaryEmail,
-        name: prev.name || fullName,
-      }));
-    }
-  }, [isLoaded, user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,8 +52,13 @@ export default function ContactPage() {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!form.email.trim() || !emailRegex.test(form.email.trim())) {
-      setError("Please provide a valid business email address.");
+    if (form.email.trim() && !emailRegex.test(form.email.trim())) {
+      setError("Please provide a valid email address.");
+      return;
+    }
+
+    if (!form.email.trim() && !form.phone.trim()) {
+      setError("Add an email address or WhatsApp number so we can reply.");
       return;
     }
 
@@ -83,13 +68,14 @@ export default function ContactPage() {
     }
 
     setLoading(true);
-    const res = await submitContactMessage(form);
-    setLoading(false);
-
-    if (res.success) {
-      setSubmitted(true);
-    } else {
-      setError(res.error || "Failed to submit inquiry. Please try again or email hello@rizmec.com.");
+    try {
+      const res = await submitContactMessage(form);
+      if (res.success) setSubmitted(true);
+      else setError(res.error || "Unable to send your inquiry. Please try again.");
+    } catch {
+      setError("Unable to send your inquiry right now. Please try again or email hello@rizmec.com.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -108,6 +94,7 @@ export default function ContactPage() {
     setForm({
       name: fullName,
       email: primaryEmail,
+      phone: "",
       company: "",
       website: "",
       country: "",
@@ -120,18 +107,15 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="pt-36 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+    <div className="site-container space-y-16 pb-24 pt-32 sm:pt-40">
       {/* Header */}
       <div className="max-w-3xl space-y-6">
-        <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          // Commercial Engagement
-        </span>
-        <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white text-chrome">
-          Discuss Your Project With Rizmec.
+        <span className="eyebrow">Contact RIZMEC</span>
+        <h1 className="text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.02] tracking-[-.045em] text-[#F4F2EE]">
+          Tell us what work should work better.
         </h1>
         <p className="text-lg sm:text-xl text-neutral-400 font-light leading-relaxed">
-          Tell us about what you want to build, automate, or scale. Every inquiry is personally reviewed by our Founder &amp; Chief Architect to assess technical feasibility, scope, and timeline.
+          Describe what your team is trying to improve. Share as much or as little detail as you have; we’ll use it to guide the first conversation.
         </p>
       </div>
 
@@ -152,7 +136,7 @@ export default function ContactPage() {
                 </h2>
               </div>
               <p className="text-sm text-neutral-300 leading-relaxed font-sans">
-                Your project brief has been logged into our engineering CRM and assigned directly to our Founder &amp; Chief Architect. We review technical requirements and respond with an initial assessment within 24 business hours to <span className="text-white font-mono font-medium">{form.email}</span>.
+                Your inquiry has been received. We’ll review the details and follow up using <span className="text-white font-medium">{form.email || form.phone}</span>.
               </p>
               <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
                 <button
@@ -173,7 +157,7 @@ export default function ContactPage() {
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="space-y-8 bg-neutral-950 p-6 sm:p-10 rounded-2xl border border-white/10 shadow-2xl"
+              className="space-y-7 rounded-2xl border border-white/10 bg-[#131317] p-6 sm:p-10"
               noValidate
             >
               {/* Optional Authenticated Status Banner */}
@@ -209,7 +193,7 @@ export default function ContactPage() {
 
               {/* Error Message */}
               {error && (
-                <div className="p-4 rounded-lg bg-red-950/40 border border-red-500/30 text-red-400 text-xs font-mono">
+                <div role="alert" className="rounded-lg border border-rose-300/25 bg-rose-300/[.06] p-4 text-sm text-rose-100">
                   {error}
                 </div>
               )}
@@ -227,11 +211,10 @@ export default function ContactPage() {
                 />
               </div>
 
-              {/* Grid 1: Name & Business Email */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="space-y-2">
-                  <label htmlFor="contact-name" className="text-xs font-mono uppercase tracking-wider text-neutral-300">
-                    Full Name <span className="text-emerald-400">*</span>
+                  <label htmlFor="contact-name" className="text-sm font-medium text-[#D8D7D2]">
+                    Full name <span className="text-[#D9B978">*</span>
                   </label>
                   <input
                     id="contact-name"
@@ -240,24 +223,29 @@ export default function ContactPage() {
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="e.g. Alex Morgan"
-                    className="w-full px-4 py-3 bg-neutral-900 border border-white/10 rounded-lg text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-white transition-colors font-sans"
+                    className="min-h-12 w-full rounded-lg border border-white/15 bg-[#09090B] px-4 py-3 text-sm text-[#F4F2EE] placeholder:text-[#777780] focus:border-[#D9B978] focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="contact-email" className="text-xs font-mono uppercase tracking-wider text-neutral-300">
-                    Business Email <span className="text-emerald-400">*</span>
+                  <label htmlFor="contact-email" className="text-sm font-medium text-[#D8D7D2]">
+                    Email address
                   </label>
                   <input
                     id="contact-email"
                     type="email"
-                    required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder="e.g. alex@company.com"
-                    className="w-full px-4 py-3 bg-neutral-900 border border-white/10 rounded-lg text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-white transition-colors font-sans"
+                    aria-describedby="preferred-contact-hint"
+                    placeholder="you@company.com"
+                    className="min-h-12 w-full rounded-lg border border-white/15 bg-[#09090B] px-4 py-3 text-sm text-[#F4F2EE] placeholder:text-[#777780] focus:border-[#D9B978] focus:outline-none"
                   />
                 </div>
+                <div className="space-y-2">
+                  <label htmlFor="contact-phone" className="text-sm font-medium text-[#D8D7D2]">WhatsApp number</label>
+                  <input id="contact-phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} aria-describedby="preferred-contact-hint" placeholder="+880 1XXX XXXXXX" className="min-h-12 w-full rounded-lg border border-white/15 bg-[#09090B] px-4 py-3 text-sm text-[#F4F2EE] placeholder:text-[#777780] focus:border-[#D9B978] focus:outline-none" />
+                </div>
+                <p id="preferred-contact-hint" className="text-xs text-[#A6A6B0] sm:col-span-2 lg:col-span-3">Provide an email address or WhatsApp number so we can reply.</p>
               </div>
 
               {/* Grid 2: Company Name & Website */}
@@ -385,7 +373,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 rounded-full bg-white text-black font-semibold text-xs tracking-widest uppercase hover:bg-neutral-200 transition-all shadow-xl flex items-center justify-center gap-2 group disabled:opacity-50"
+                className="btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -424,7 +412,7 @@ export default function ContactPage() {
                 <Clock className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
                   <div className="text-white font-semibold">RESPONSE WINDOW</div>
-                  <div>Within 24 Business Hours</div>
+                  <div>We’ll follow up using your preferred contact.</div>
                 </div>
               </div>
 

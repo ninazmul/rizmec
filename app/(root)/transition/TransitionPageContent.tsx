@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import RizmecLogo from "@/components/shared/RizmecLogo";
 import { TiltCard } from "@/components/ui/TiltCard";
-import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
 import type { TransitionContactInfo } from "./page";
 
 const LinkedinIcon = ({ className }: { className?: string }) => (
@@ -415,9 +414,8 @@ export default function TransitionPageContent({
   };
 
   return (
-    <div className="relative overflow-hidden bg-[#09090b]">
+    <div className="relative overflow-hidden">
       {/* Ambient mesh & grid — matching homepage */}
-      <CyberGlowMesh intensity="medium" />
       <div className="absolute inset-0 tech-grid opacity-30 pointer-events-none" />
 
       {/* ============================================================
