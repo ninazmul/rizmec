@@ -64,7 +64,7 @@ export default async function HomePage() {
     <section className="site-container grid min-h-[690px] items-center gap-10 pb-20 pt-32 sm:pt-36 lg:min-h-[760px] lg:grid-cols-12 lg:gap-6 lg:pb-24">
       <div className="relative z-10 space-y-7 lg:col-span-6">
         <p className="eyebrow">Software for the work behind your business</p>
-        <h1 className="max-w-[760px] text-[clamp(2.7rem,4.8vw,4.75rem)] font-semibold leading-[1.01] tracking-[-.055em] text-[#F4F2EE]">Your operations, built into software that works.</h1>
+        <h1 className="max-w-[760px] text-[clamp(2.7rem,6vw,5.5rem)] font-semibold leading-[.99] tracking-[-.055em] text-[#F4F2EE]">Your operations, built into software that works.</h1>
         <p className="max-w-[570px] text-base leading-7 text-[#A6A6B0] sm:text-lg">RIZMEC designs and builds business platforms, ERPs and automation for schools, service businesses and growing teams.</p>
         <div className="flex flex-col gap-3 pt-1 sm:flex-row">
           <Link href="/contact" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold">Start a project <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
@@ -104,34 +104,29 @@ export default async function HomePage() {
     {projects.length > 0 && <section className="site-section bg-[#111115]/60">
       <div className="site-container">
         <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><p className="eyebrow">Selected work</p><h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#F4F2EE] sm:text-4xl">Built to solve real operating problems.</h2></div><Link href="/work" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#D9B978] hover:text-[#F4F2EE]">View all work <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></div>
-        <div className="grid gap-5 md:grid-cols-2">{projects.map((project: any, index: number) => <article key={project.slug} className="surface-card group overflow-hidden transition-transform duration-300 hover:-translate-y-1">
-          <Link href={`/work/${project.slug}`} className="relative block aspect-[16/9] overflow-hidden border-b border-white/10 bg-[#0b0d11] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#D9B978]" aria-label={`Open ${project.title} case study`}>
-            <img src={project.thumbnail} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-25 blur-2xl" loading="lazy" />
-            <img src={project.thumbnail} alt="" className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-700 group-hover:scale-[1.025] sm:p-3" loading={index === 0 ? "eager" : "lazy"} />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/65 via-transparent to-transparent" />
-            <span className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4"><span className="line-clamp-1 text-xs text-white/70">{project.industry}</span><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white transition-colors group-hover:bg-[#D9B978] group-hover:text-black"><ArrowUpRight aria-hidden="true" className="h-4 w-4" /></span></span>
-          </Link>
-          <div className="flex h-full flex-col p-5 sm:p-6">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] uppercase tracking-[.12em] text-[#85858e]"><span className="text-[#D9B978]">Featured</span>{project.clientName && !genericClientNames.has(String(project.clientName).toLowerCase()) && <span>{project.clientName}</span>}<span>{String(project.technologies?.length || 0).padStart(2, "0")} technologies</span></div>
-            <h3 className="mt-2.5 text-xl font-semibold leading-snug tracking-[-.02em] text-[#F4F2EE]">{project.title}</h3>
-            <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#A6A6B0]">{project.summary || project.challenge}</p>
-            {project.results && !project.metrics?.length && <p className="mt-3 flex items-start gap-2 rounded-xl border border-[#D9B978]/15 bg-[#D9B978]/[.045] px-3 py-2 text-xs leading-5 text-[#E5D3AB]"><Check aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span className="line-clamp-2">{project.results}</span></p>}
-            {!!project.metrics?.length && <ul className="mt-4 flex flex-wrap gap-1.5">{project.metrics.slice(0, 2).map((metric: any) => <li key={metric.label} className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-[#D8D7D2]"><strong className="text-[#F4F2EE]">{metric.value}</strong> {metric.label}</li>)}</ul>}
-            {!!project.technologies?.length && <div className="mt-4 flex flex-wrap gap-1.5">{project.technologies.slice(0, 4).map((technology: string) => <span key={technology} className="rounded-md bg-white/[.045] px-2 py-1 font-mono text-[10px] text-[#92939b]">{technology}</span>)}</div>}
-            <Link href={`/work/${project.slug}`} className="mt-5 inline-flex min-h-10 w-fit items-center gap-2 text-sm font-medium text-[#F4F2EE] transition-colors hover:text-[#D9B978]">Read case study <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
+        <div className="space-y-5">{projects.map((project: any, index: number) => <article key={project.slug} className="grid overflow-hidden rounded-2xl border border-white/10 bg-[#131317] lg:grid-cols-12">
+          <div className={`relative min-h-[230px] bg-[#09090B] lg:col-span-5 ${index % 2 ? "lg:order-2" : ""}`}><img src={project.thumbnail} alt={`${project.title} project preview`} className="absolute inset-0 h-full w-full object-cover" loading={index === 0 ? "eager" : "lazy"} /><div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/60 to-transparent" /></div>
+          <div className={`flex flex-col justify-center p-6 sm:p-8 lg:col-span-7 lg:p-10 ${index % 2 ? "lg:order-1" : ""}`}>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#A6A6B0]"><span>{project.industry}</span>{project.clientName && !genericClientNames.has(String(project.clientName).toLowerCase()) && <span>{project.clientName}</span>}</div>
+            <h3 className="mt-3 text-2xl font-semibold text-[#F4F2EE] sm:text-3xl">{project.title}</h3>
+            <p className="mt-3 text-sm leading-6 text-[#A6A6B0]">{project.challenge || project.summary}</p>
+            {project.solution && <p className="mt-3 text-sm leading-6 text-[#D8D7D2]">{project.solution}</p>}
+            {project.results && <p className="mt-4 inline-flex items-start gap-2 text-sm leading-6 text-[#D9B978]"><Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />{project.results}</p>}
+            {!!project.metrics?.length && <ul className="mt-5 flex flex-wrap gap-2">{project.metrics.slice(0, 3).map((metric: any) => <li key={metric.label} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-[#D8D7D2]"><strong className="text-[#F4F2EE]">{metric.value}</strong> {metric.label}</li>)}</ul>}
+            {!!project.technologies?.length && <p className="mt-4 text-xs text-[#777780]">{project.technologies.slice(0, 5).join(" · ")}</p>}
+            <Link href={`/work/${project.slug}`} className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-[#F4F2EE] hover:text-[#D9B978]">Read case study <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
           </div>
         </article>)}</div>
       </div>
     </section>}
 
-    <section className="site-section border-y border-white/[.06] bg-[#111216]/55">
-      <div className="site-container">
-        <div className="mb-9 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"><div><p className="eyebrow">A clear path from idea to launch</p><h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-[#F4F2EE] sm:text-4xl">A delivery process you can follow.</h2></div><p className="max-w-md text-sm leading-6 text-[#A6A6B0]">Six clear stages keep the work visible, decisions grounded, and progress easy to follow.</p></div>
-        <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{ENGINEERING_APPROACH.map((step: any) => <li key={step.step} className="group relative overflow-hidden rounded-2xl border border-white/[.09] bg-[#14151a]/85 p-5 transition-colors duration-300 hover:border-[#D9B978]/30 sm:p-6">
-          <div className="mb-5 flex items-center justify-between"><span className="font-mono text-xs tracking-[.18em] text-[#D9B978]">{String(step.step).padStart(2, "0")}</span><span className="h-px w-12 bg-gradient-to-r from-[#D9B978]/60 to-transparent transition-all group-hover:w-20" /></div>
-          <h3 className="text-lg font-semibold leading-snug text-[#F4F2EE]">{step.title.replace(/\s*&\s*/g, " and ")}</h3><p className="mt-2.5 text-sm leading-6 text-[#A6A6B0]">{step.description}</p>
-        </li>)}</ol>
-      </div>
+    <section className="site-container site-section">
+      <div className="mb-10 max-w-2xl"><p className="eyebrow">A clear path from idea to launch</p><h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#F4F2EE] sm:text-4xl">A delivery process you can follow.</h2></div>
+      <ol className="grid gap-0 md:grid-cols-3 lg:grid-cols-6">{ENGINEERING_APPROACH.map((step: any, index: number) => <li key={step.step} className="relative border-l border-white/15 py-5 pl-5 md:border-l-0 md:border-t md:pl-0 md:pr-5">
+        <span className="absolute -left-[5px] top-6 h-2 w-2 rounded-full bg-[#D9B978] md:-top-[5px] md:left-0" />
+        <p className="font-mono text-xs text-[#777780]">{step.step}</p><h3 className="mt-3 text-base font-semibold text-[#F4F2EE]">{step.title.replace(/\s*&\s*/g, " and ")}</h3><p className="mt-2 text-sm leading-6 text-[#A6A6B0]">{step.description}</p>
+        <p className="mt-3 text-xs leading-5 text-[#D8D7D2]"><span className="text-[#777780]">Typical output · </span>{["A project brief and priorities", "A system plan and data model", "Working software increments", "A tested release candidate", "A live system and team handover", "A support and improvement plan"][index]}</p>
+      </li>)}</ol>
     </section>
 
     {founder && <section className="site-section bg-[#111115]/50"><div className="site-container"><FounderDeliverySection founder={founder} projects={[]} compact /></div></section>}
