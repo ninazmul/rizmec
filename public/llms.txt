@@ -1,0 +1,41 @@
+# RIZMEC
+
+> RIZMEC is a founder-led software engineering company in Dhaka, Bangladesh. We build custom web applications, ERP, LMS and CMS platforms, REST APIs, and workflow automation for clients in Bangladesh, Australia, and Ireland.
+
+RIZMEC works from discovery and architecture through deployment and team handover. Projects are led by the founder, N.I. Nazmul (Forward Deployed & Full-Stack Engineer), using Next.js, React, TypeScript, Node.js, and MongoDB or PostgreSQL. Typical work includes business web applications, business platforms (ERP/CRM), education technology, API development and integration, RAG and workflow automation, and ongoing software maintenance.
+
+- Website: https://rizmec.com
+- Contact: hello@rizmec.com
+- Location: Gazipur 1750, Dhaka, Bangladesh
+- Content-Signal: search=yes, ai-train=no
+
+## Services
+
+- [Custom Software Engineering](https://rizmec.com/services/custom-software-engineering): Web applications, client portals, and dashboards built around real team workflows.
+- [Business Platforms (ERP & CRM)](https://rizmec.com/services/business-platforms-erp-crm): ERP and CRM features for admissions, records, payments, and reporting.
+- [AI & Workflow Automation](https://rizmec.com/services/ai-workflow-automation): RAG knowledge retrieval plus n8n and Make workflows for repeatable tasks.
+- [Education Technology & Portals](https://rizmec.com/services/education-technology): Student, course, and partner operations for education providers.
+- [API Development & Integration](https://rizmec.com/services/api-development-integration): REST APIs, access control, and third-party integrations.
+- [Ongoing Software Maintenance](https://rizmec.com/services/ongoing-software-maintenance): Linux VPS deployment, Docker, Coolify, and release handover.
+
+## Selected work
+
+- [AB Partner Portal](https://rizmec.com/work/ab-partner-portal): Multi-role student recruitment portal. REST API response times improved by 30%; manual processing fell by 25%.
+- [Octal ERP](https://rizmec.com/work/octal-erp-institute-operations-finance-platform): Institute operations and finance platform with 7+ unified ERP modules.
+- [Daily Muktimarg](https://rizmec.com/work/daily-muktimarg): Bengali news publishing system with a CMS, dual-calendar dates, and a configurable homepage.
+
+## Key pages
+
+- [Home](https://rizmec.com): Company overview and approach.
+- [Services](https://rizmec.com/services): Engineering capabilities.
+- [Work](https://rizmec.com/work): Case studies.
+- [Products](https://rizmec.com/products): Platforms and blueprints.
+- [About](https://rizmec.com/about): Company and founder background.
+- [Founder profile](https://rizmec.com/p/ninazmul): Founder and Chief Architect.
+- [Contact](https://rizmec.com/contact): Start a project inquiry.
+
+## Agent resources
+
+- [MCP Server Card](https://rizmec.com/.well-known/mcp/server-card.json): Machine-readable MCP capabilities.
+- [MCP endpoint](https://rizmec.com/api/mcp): Streamable HTTP MCP endpoint exposing RIZMEC tools.
+- Markdown: request any page with `Accept: text/markdown` (or add `.md`) to get a Markdown representation.

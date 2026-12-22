@@ -32,6 +32,10 @@ export default function JsonLd() {
       "RIZMEC is a founder-led software engineering company in Dhaka, Bangladesh. We build custom web applications, ERP and education platforms, APIs, and workflow automation.",
     slogan: "Software for the work behind your business.",
     foundingDate: "2024",
+    foundingLocation: {
+      "@type": "Place",
+      name: "Dhaka, Bangladesh",
+    },
     email: "hello@rizmec.com",
     founder: {
       "@type": "Person",
@@ -41,22 +45,33 @@ export default function JsonLd() {
     },
     address: {
       "@type": "PostalAddress",
+      streetAddress: "Gazipur 1750",
       addressLocality: "Dhaka",
+      addressRegion: "Dhaka",
+      postalCode: "1750",
       addressCountry: "BD",
     },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: 23.81,
+      longitude: 90.41,
+    },
+    knowsLanguage: ["en", "bn", "hi"],
     contactPoint: [
       {
         "@type": "ContactPoint",
         contactType: "customer service",
         email: "hello@rizmec.com",
         url: `${baseUrl}/contact`,
-        availableLanguage: ["English"],
+        areaServed: ["BD", "AU", "IE"],
+        availableLanguage: ["English", "Bengali", "Hindi"],
       },
     ],
     sameAs: [
       "https://github.com/ninazmul",
       "https://github.com/rizmec",
       "https://www.linkedin.com/company/rizmec",
+      "https://x.com/rizmec_tech",
     ],
     knowsAbout: [
       "Custom Software Engineering",
@@ -134,10 +149,15 @@ export default function JsonLd() {
         },
       ],
     },
-    areaServed: {
-      "@type": "GeoShape",
-      name: "Worldwide",
-    },
+    areaServed: [
+      { "@type": "Country", name: "Bangladesh" },
+      { "@type": "Country", name: "Australia" },
+      { "@type": "Country", name: "Ireland" },
+      {
+        "@type": "GeoShape",
+        name: "Worldwide",
+      },
+    ],
     priceRange: "$$",
   };
 

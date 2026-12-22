@@ -1,0 +1,52 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card.json",
+  "name": "rizmec",
+  "version": "1.0.0",
+  "description": "RIZMEC MCP server. Exposes read-only tools describing the company profile, engineering services, case studies, and contact details.",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "rizmec",
+    "version": "1.0.0"
+  },
+  "endpoint": "https://rizmec.com/api/mcp",
+  "url": "https://rizmec.com/api/mcp",
+  "transports": [
+    {
+      "type": "streamable-http",
+      "url": "https://rizmec.com/api/mcp"
+    }
+  ],
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "get_company_profile",
+      "description": "Return a factual profile of RIZMEC: what the company does, where it is based, its founder, and its contact channels."
+    },
+    {
+      "name": "list_services",
+      "description": "List the engineering services RIZMEC offers, with a short description of each capability."
+    },
+    {
+      "name": "get_case_studies",
+      "description": "Return RIZMEC's verified project case studies, including the client, industry, and outcome metrics."
+    },
+    {
+      "name": "get_contact_details",
+      "description": "Return how to get in touch with RIZMEC to start a project, including the contact email and the project inquiry page."
+    }
+  ],
+  "provider": {
+    "name": "RIZMEC",
+    "url": "https://rizmec.com"
+  },
+  "homepage": "https://rizmec.com",
+  "documentation": "https://rizmec.com/llms.txt",
+  "contact": {
+    "email": "hello@rizmec.com",
+    "url": "https://rizmec.com/contact"
+  }
+}

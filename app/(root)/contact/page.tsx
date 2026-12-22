@@ -23,6 +23,13 @@ import {
   COMPANY_IDENTITY,
 } from "@/constants/verifiedData";
 
+// WebMCP form annotation: lets in-browser agents discover and fill this form.
+const webMcpFormAttributes: Record<string, string> = {
+  toolname: "contact_rizmec",
+  tooldescription:
+    "Submit a project inquiry to RIZMEC, including the contact's name, email, and a short description of the project.",
+};
+
 export default function ContactPage() {
   const { user, isLoaded, isSignedIn } = useUser();
   const [loading, setLoading] = useState(false);
@@ -175,6 +182,7 @@ export default function ContactPage() {
               onSubmit={handleSubmit}
               className="space-y-8 bg-neutral-950 p-6 sm:p-10 rounded-2xl border border-white/10 shadow-2xl"
               noValidate
+              {...webMcpFormAttributes}
             >
               {/* Optional Authenticated Status Banner */}
               {isSignedIn && (
