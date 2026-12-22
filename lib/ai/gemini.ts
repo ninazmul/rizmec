@@ -31,6 +31,9 @@ export interface GeminiGenerateResult {
   ok: boolean;
   text: string;
   sources: GeminiSource[];
+  /** Set when Google Search grounding was requested but the current Gemini plan
+   *  blocks it (HTTP 429). The answer was produced without live search. */
+  groundingBlocked?: boolean;
   error?: string;
 }
 
@@ -66,79 +69,110 @@ export async function geminiGenerate(
   const model = options.model || getGeminiModel();
   const url = `${GEMINI_API_BASE}/${model}:generateContent`;
 
-  const generationConfig: Record<string, unknown> = {
-    temperature: options.temperature ?? 0.7,
-    maxOutputTokens: options.maxOutputTokens ?? 4096,
-  };
-  // The API rejects `responseMimeType` when tools (grounding) are present.
-  if (options.json && !options.grounding) {
-    generationConfig.responseMimeType = "application/json";
-  }
-
-  const body: Record<string, unknown> = {
-    contents: [{ role: "user", parts: [{ text: options.prompt }] }],
-    generationConfig,
-  };
-  if (options.systemInstruction) {
-    body.systemInstruction = { parts: [{ text: options.systemInstruction }] };
-  }
-  if (options.grounding) {
-    body.tools = [{ google_search: {} }];
-  }
-
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify(body),
-      cache: "no-store",
-    });
-
-    const data: any = await res.json().catch(() => null);
-
-    if (!res.ok) {
-      const message =
-        data?.error?.message || `Gemini request failed with status ${res.status}.`;
-      return { ok: false, text: "", sources: [], error: message };
+  const buildBody = (grounding: boolean): Record<string, unknown> => {
+    const generationConfig: Record<string, unknown> = {
+      temperature: options.temperature ?? 0.7,
+      maxOutputTokens: options.maxOutputTokens ?? 4096,
+    };
+    // The API rejects `responseMimeType` when tools (grounding) are present.
+    if (options.json && !grounding) {
+      generationConfig.responseMimeType = "application/json";
     }
 
-    const candidate = data?.candidates?.[0];
-    const text =
-      candidate?.content?.parts
-        ?.map((p: any) => p?.text)
-        .filter(Boolean)
-        .join("\n")
-        .trim() || "";
+    const body: Record<string, unknown> = {
+      contents: [{ role: "user", parts: [{ text: options.prompt }] }],
+      generationConfig,
+    };
+    if (options.systemInstruction) {
+      body.systemInstruction = { parts: [{ text: options.systemInstruction }] };
+    }
+    if (grounding) {
+      body.tools = [{ google_search: {} }];
+    }
+    return body;
+  };
 
-    const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-    const sources: GeminiSource[] = chunks
-      .map((c: any) => ({ title: c?.web?.title || "", uri: c?.web?.uri || "" }))
-      .filter((s: GeminiSource) => Boolean(s.uri));
+  type CallResult = {
+    status: number;
+    ok: boolean;
+    data: any;
+    networkError?: string;
+  };
 
-    if (!text) {
-      const blockReason = data?.promptFeedback?.blockReason;
+  const call = async (grounding: boolean): Promise<CallResult> => {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify(buildBody(grounding)),
+        cache: "no-store",
+      });
+      const data: any = await res.json().catch(() => null);
+      return { status: res.status, ok: res.ok, data };
+    } catch (err: any) {
       return {
+        status: 0,
         ok: false,
-        text: "",
-        sources,
-        error: blockReason
-          ? `Request blocked by Gemini safety filters (${blockReason}).`
-          : "Gemini returned an empty response.",
+        data: null,
+        networkError: err?.message || "Network error while contacting Gemini.",
       };
     }
+  };
 
-    return { ok: true, text, sources };
-  } catch (err: any) {
+  const isQuotaBlocked = (r: CallResult) =>
+    r.status === 429 || r.data?.error?.status === "RESOURCE_EXHAUSTED";
+
+  // Google Search grounding requires a billed plan. When it is blocked by the
+  // current plan, transparently retry once without grounding so the feature
+  // still answers (just without live search sources).
+  let groundingBlocked = false;
+  let result = await call(Boolean(options.grounding));
+  if (options.grounding && !result.ok && isQuotaBlocked(result)) {
+    groundingBlocked = true;
+    result = await call(false);
+  }
+
+  if (result.networkError) {
+    return { ok: false, text: "", sources: [], error: result.networkError };
+  }
+
+  if (!result.ok) {
+    const message =
+      result.data?.error?.message ||
+      `Gemini request failed with status ${result.status}.`;
+    return { ok: false, text: "", sources: [], groundingBlocked, error: message };
+  }
+
+  const candidate = result.data?.candidates?.[0];
+  const text =
+    candidate?.content?.parts
+      ?.map((p: any) => p?.text)
+      .filter(Boolean)
+      .join("\n")
+      .trim() || "";
+
+  const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+  const sources: GeminiSource[] = chunks
+    .map((c: any) => ({ title: c?.web?.title || "", uri: c?.web?.uri || "" }))
+    .filter((s: GeminiSource) => Boolean(s.uri));
+
+  if (!text) {
+    const blockReason = result.data?.promptFeedback?.blockReason;
     return {
       ok: false,
       text: "",
-      sources: [],
-      error: err?.message || "Network error while contacting Gemini.",
+      sources,
+      groundingBlocked,
+      error: blockReason
+        ? `Request blocked by Gemini safety filters (${blockReason}).`
+        : "Gemini returned an empty response.",
     };
   }
+
+  return { ok: true, text, sources, groundingBlocked };
 }
 
 /**

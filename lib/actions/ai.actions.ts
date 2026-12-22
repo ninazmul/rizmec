@@ -357,6 +357,7 @@ Answer with sharp, actionable client-hunting / project-management guidance. Refe
       success: true,
       question: toPlain(savedQuestion) as AdvisorMessage,
       answer: toPlain(savedAnswer) as AdvisorMessage,
+      groundingBlocked: res.groundingBlocked,
     };
   } catch (error: any) {
     console.error("Error in strategy advisor:", error);
@@ -415,7 +416,7 @@ Return ONLY a JSON array (no prose) where each item is:
   "score": number,
   "sourceUrl": string
 }
-Never invent contact emails — leave "contactEmail" as an empty string unless it appears in a public source.`;
+Never invent companies, people or emails — leave "contactEmail" (and any other contact field) empty unless it appears in a public source. Only include companies you are confident are real and currently operating; omit anything you cannot verify.`;
 
     const res = await geminiGenerate({
       prompt,
@@ -461,7 +462,12 @@ Never invent contact emails — leave "contactEmail" as an empty string unless i
         sourceUrl: (p.sourceUrl || "").trim(),
       }));
 
-    return { success: true, prospects: cleaned, sources: res.sources };
+    return {
+      success: true,
+      prospects: cleaned,
+      sources: res.sources,
+      groundingBlocked: res.groundingBlocked,
+    };
   } catch (error: any) {
     console.error("Error finding prospects:", error);
     return { success: false, error: error.message };

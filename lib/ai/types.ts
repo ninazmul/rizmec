@@ -68,6 +68,9 @@ export interface ProspectSearchResult {
   configured?: boolean;
   prospects?: Prospect[];
   sources?: AiSource[];
+  /** True when live search was unavailable on the current plan, so results are
+   *  based on the model's knowledge rather than fresh web results. */
+  groundingBlocked?: boolean;
   error?: string;
 }
 
@@ -93,6 +96,8 @@ export interface AdvisorReply {
   configured?: boolean;
   question?: AdvisorMessage;
   answer?: AdvisorMessage;
+  /** True when live search was unavailable on the current plan. */
+  groundingBlocked?: boolean;
   error?: string;
 }
 

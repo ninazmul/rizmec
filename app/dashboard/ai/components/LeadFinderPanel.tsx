@@ -10,6 +10,7 @@ import {
   Plus,
   Globe,
   Link2,
+  AlertTriangle,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { findProspects, importProspectsToCrm } from "@/lib/actions/ai.actions";
@@ -38,6 +39,7 @@ export default function LeadFinderPanel({ configured }: { configured: boolean })
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [groundingBlocked, setGroundingBlocked] = useState(false);
 
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,6 +52,7 @@ export default function LeadFinderPanel({ configured }: { configured: boolean })
     setProspects([]);
     setSources([]);
     setSelected(new Set());
+    setGroundingBlocked(false);
 
     const res = await findProspects({
       industry: form.industry,
@@ -60,6 +63,7 @@ export default function LeadFinderPanel({ configured }: { configured: boolean })
       count: Number(form.count) || 8,
     });
     setLoading(false);
+    setGroundingBlocked(Boolean(res.groundingBlocked));
 
     if (res.success && res.prospects) {
       setProspects(res.prospects);
@@ -212,6 +216,17 @@ export default function LeadFinderPanel({ configured }: { configured: boolean })
       {error && !loading && (
         <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 text-xs font-mono text-rose-300">
           {error}
+        </div>
+      )}
+
+      {groundingBlocked && !loading && (
+        <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 text-[11px] font-mono text-amber-200/90 leading-relaxed flex items-start gap-2">
+          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+          <span>
+            Live web search is unavailable on your current Gemini plan, so these
+            prospects come from the model&apos;s knowledge rather than fresh
+            search results. Verify each company before contacting.
+          </span>
         </div>
       )}
 

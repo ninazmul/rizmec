@@ -8,6 +8,7 @@ import {
   Trash2,
   ExternalLink,
   Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { askStrategyAdvisor, clearAdvisorHistory } from "@/lib/actions/ai.actions";
@@ -31,6 +32,7 @@ export default function AdvisorPanel({
   const [messages, setMessages] = useState<AdvisorMessage[]>(initialHistory);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [groundingBlocked, setGroundingBlocked] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,6 +49,7 @@ export default function AdvisorPanel({
 
     const res = await askStrategyAdvisor(clean);
     setLoading(false);
+    setGroundingBlocked(Boolean(res.groundingBlocked));
 
     if (res.success && res.answer) {
       setMessages((prev) => [
@@ -96,6 +99,17 @@ export default function AdvisorPanel({
             </button>
           )}
         </div>
+
+        {groundingBlocked && (
+          <div className="px-5 py-2.5 border-b border-amber-500/20 bg-amber-500/5 flex items-start gap-2 text-[11px] font-mono text-amber-200/90 leading-relaxed shrink-0">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+            <span>
+              Live web search is unavailable on your current Gemini plan —
+              replies are grounded in your CRM data and the model&apos;s
+              knowledge only.
+            </span>
+          </div>
+        )}
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-4">
           {messages.length === 0 && (
