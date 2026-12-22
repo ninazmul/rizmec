@@ -10,6 +10,7 @@ export * from "@/lib/actions/product.actions";
 export * from "@/lib/actions/team.actions";
 export * from "@/lib/actions/testimonial.actions";
 export * from "@/lib/actions/lead.actions";
+export * from "@/lib/actions/ai.actions";
 export * from "@/lib/actions/client.actions";
 export * from "@/lib/actions/quotation.actions";
 export * from "@/lib/actions/invoice.actions";

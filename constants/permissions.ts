@@ -2,6 +2,7 @@
 
 export const CMS_MODULES = [
   "dashboard",
+  "ai",
   "leads",
   "clients",
   "projects",
@@ -46,6 +47,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<
   ],
   admin: [
     { module: "dashboard", actions: ["read"] },
+    { module: "ai", actions: ["all"] },
     { module: "leads", actions: ["all"] },
     { module: "clients", actions: ["all"] },
     { module: "projects", actions: ["all"] },
@@ -63,6 +65,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<
   ],
   moderator: [
     { module: "dashboard", actions: ["read"] },
+    { module: "ai", actions: ["read"] },
     { module: "leads", actions: ["read", "update"] },
     { module: "clients", actions: ["read"] },
     { module: "projects", actions: ["read", "create", "update"] },
@@ -84,6 +87,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<
 
 // Modules only accessible to Super Admin or Admin
 export const RESTRICTED_MODULES: CmsModule[] = [
+  "ai",
   "users",
   "settings",
   "audit-logs",
@@ -102,6 +106,7 @@ export const SUPER_ADMIN_ONLY_MODULES: CmsModule[] = [
 // Human-readable labels for dashboard sidebar navigation
 export const MODULE_LABELS: Record<CmsModule, string> = {
   dashboard: "Overview",
+  ai: "AI Copilot",
   leads: "CRM & Leads",
   clients: "Clients",
   projects: "Project Management",
@@ -121,6 +126,7 @@ export const MODULE_LABELS: Record<CmsModule, string> = {
 // Sidebar route mapping
 export const MODULE_ROUTES: Record<CmsModule, string> = {
   dashboard: "/dashboard",
+  ai: "/dashboard/ai",
   leads: "/dashboard/leads",
   clients: "/dashboard/clients",
   projects: "/dashboard/projects",

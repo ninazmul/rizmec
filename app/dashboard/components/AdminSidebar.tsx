@@ -29,6 +29,7 @@ import {
   Settings,
   ShieldCheck,
   ArrowUpRight,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -47,6 +48,7 @@ const iconMap: Record<
   React.ComponentType<{ className?: string }>
 > = {
   dashboard: LayoutDashboard,
+  ai: Sparkles,
   leads: Users2,
   clients: Building2,
   projects: FolderGit2,

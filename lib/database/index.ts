@@ -17,6 +17,8 @@ import "./models/companySetting.model";
 import "./models/auditLog.model";
 import "./models/notification.model";
 import "./models/contactMessage.model";
+import "./models/aiOutreach.model";
+import "./models/aiChatMessage.model";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 

@@ -34,6 +34,7 @@ import {
   FileSpreadsheet,
   Receipt,
   Cpu,
+  Sparkles,
   Boxes,
   MessageSquareQuote,
   Mail,
@@ -80,6 +81,7 @@ const SUPER_ADMIN_EMAILS = [
 
 const MODULE_ICON_MAP: Record<CmsModule, React.ComponentType<{ className?: string }>> = {
   dashboard: LayoutDashboard,
+  ai: Sparkles,
   leads: Users2,
   clients: Building2,
   projects: FolderGit2,
