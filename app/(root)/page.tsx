@@ -24,19 +24,11 @@ import { HeroTerminalVisual } from "@/components/home/HeroTerminalVisual";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
 import { getServices } from "@/lib/actions/service.actions";
-import {
-  getPublishedProjects,
-  getPublishedProjectsForTeamMember,
-} from "@/lib/actions/project.actions";
+import { getPublishedProjects } from "@/lib/actions/project.actions";
 import { getTestimonials } from "@/lib/actions/testimonial.actions";
 import { getProducts } from "@/lib/actions/product.actions";
-import { getTeamMemberBySlug } from "@/lib/actions/team.actions";
 import { TestimonialsMarquee } from "@/components/home/TestimonialsMarquee";
-import { FounderDeliverySection } from "@/components/home/FounderDeliverySection";
-import {
-  FOUNDER_INFO,
-  ENGINEERING_APPROACH,
-} from "@/constants/verifiedData";
+import { ENGINEERING_APPROACH } from "@/constants/verifiedData";
 
 export const revalidate = 60;
 
@@ -74,41 +66,18 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export default async function HomePage() {
-  const [servicesRes, projectsRes, testimonialsRes, productsRes, founderRes] =
+  const [servicesRes, projectsRes, testimonialsRes, productsRes] =
     await Promise.all([
       getServices({ published: true, limit: 6 }),
       getPublishedProjects({ featured: true, limit: 3 }),
       getTestimonials({ published: true, featured: true, limit: 12 }),
       getProducts({ published: true, limit: 6 }),
-      getTeamMemberBySlug(FOUNDER_INFO.slug),
     ]);
 
   const services = servicesRes.success ? servicesRes.data : [];
   const projects = projectsRes.success ? projectsRes.data : [];
   const testimonials = testimonialsRes.success ? testimonialsRes.data : [];
   const products = productsRes.success ? productsRes.data : [];
-  const founder = founderRes.success
-    ? founderRes.data?.published === false
-      ? null
-      : founderRes.data || FOUNDER_INFO
-    : FOUNDER_INFO;
-  const founderProjectsRes = founder?._id
-    ? await getPublishedProjectsForTeamMember(String(founder._id))
-    : { success: true, data: [] as any[] };
-  const founderProjects = [
-    ...(founder?.customProjects || []),
-    ...(founderProjectsRes.success ? founderProjectsRes.data : []).map((project: any) => ({
-      title: project.title,
-      description: project.summary || project.description,
-      role: project.role,
-      technologies: project.technologies || [],
-      liveUrl: project.liveUrl || "",
-      metrics: project.metrics || [],
-    })),
-  ];
-  const uniqueFounderProjects = Array.from(
-    new Map(founderProjects.map((project: any) => [project.title, project])).values(),
-  );
 
   return (
     <div className="relative overflow-hidden bg-[#09090b]">
@@ -649,8 +618,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      <FounderDeliverySection founder={founder} projects={uniqueFounderProjects} />
 
       {/* ========================================================
           8. TESTIMONIALS (Marquee - rendered only if genuine verified reviews exist)
