@@ -167,7 +167,10 @@ export default async function HomePage() {
         </div>
 
         {/* Hero Architectural Credibility Strip */}
-        <div className="mt-20 pt-8 border-t border-white/10 grid grid-cols-2 md:grid-cols-4 gap-6 font-mono text-xs">
+        <div
+          data-reveal
+          className="mt-20 pt-8 border-t border-white/10 grid grid-cols-2 md:grid-cols-4 gap-6 font-mono text-xs"
+        >
           <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] backdrop-blur-sm">
             <div className="text-neutral-400 uppercase tracking-wider mb-1">
               Shipped Applications
@@ -223,7 +226,7 @@ export default async function HomePage() {
       ======================================================== */}
       <section className="py-24 border-t border-white/10 bg-neutral-950/60 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-16 space-y-3">
+          <div data-reveal className="max-w-3xl mb-16 space-y-3">
             <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               // How We Work
@@ -238,8 +241,8 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <TiltCard maxTilt={10} glareOpacity={0.18}>
+          <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <TiltCard data-reveal maxTilt={10} glareOpacity={0.18}>
               <div className="p-8 rounded-2xl border border-white/10 bg-neutral-900/50 backdrop-blur-xl hover:border-white/30 transition-all space-y-4 h-full flex flex-col justify-between group">
                 <div className="space-y-4">
                   <div className="w-12 h-12 rounded-xl border border-white/15 flex items-center justify-center bg-white/5 group-hover:bg-white/10 group-hover:scale-105 transition-all shadow-inner">
@@ -260,7 +263,7 @@ export default async function HomePage() {
               </div>
             </TiltCard>
 
-            <TiltCard maxTilt={10} glareOpacity={0.18}>
+            <TiltCard data-reveal maxTilt={10} glareOpacity={0.18}>
               <div className="p-8 rounded-2xl border border-white/10 bg-neutral-900/50 backdrop-blur-xl hover:border-white/30 transition-all space-y-4 h-full flex flex-col justify-between group">
                 <div className="space-y-4">
                   <div className="w-12 h-12 rounded-xl border border-white/15 flex items-center justify-center bg-white/5 group-hover:bg-white/10 group-hover:scale-105 transition-all shadow-inner">
@@ -281,7 +284,7 @@ export default async function HomePage() {
               </div>
             </TiltCard>
 
-            <TiltCard maxTilt={10} glareOpacity={0.18}>
+            <TiltCard data-reveal maxTilt={10} glareOpacity={0.18}>
               <div className="p-8 rounded-2xl border border-white/10 bg-neutral-900/50 backdrop-blur-xl hover:border-white/30 transition-all space-y-4 h-full flex flex-col justify-between group">
                 <div className="space-y-4">
                   <div className="w-12 h-12 rounded-xl border border-white/15 flex items-center justify-center bg-white/5 group-hover:bg-white/10 group-hover:scale-105 transition-all shadow-inner">
@@ -302,7 +305,7 @@ export default async function HomePage() {
               </div>
             </TiltCard>
 
-            <TiltCard maxTilt={10} glareOpacity={0.18}>
+            <TiltCard data-reveal maxTilt={10} glareOpacity={0.18}>
               <div className="p-8 rounded-2xl border border-white/10 bg-neutral-900/50 backdrop-blur-xl hover:border-white/30 transition-all space-y-4 h-full flex flex-col justify-between group">
                 <div className="space-y-4">
                   <div className="w-12 h-12 rounded-xl border border-white/15 flex items-center justify-center bg-white/5 group-hover:bg-white/10 group-hover:scale-105 transition-all shadow-inner">
@@ -330,7 +333,7 @@ export default async function HomePage() {
           3. CORE SERVICES (Custom Software, Platforms, AI Automation)
       ======================================================== */}
       <section className="py-24 border-t border-white/10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+        <div data-reveal className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div>
             <span className="text-xs font-mono tracking-widest text-cyan-400 uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
@@ -349,13 +352,13 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.slice(0, 6).map((service: any) => {
             const icon = iconMap[service.iconName] || (
               <Terminal className="w-5 h-5 text-white" />
             );
             return (
-              <TiltCard key={service.slug} maxTilt={8} glareOpacity={0.14}>
+              <TiltCard data-reveal key={service.slug} maxTilt={8} glareOpacity={0.14}>
                 <Link
                   href={`/services/${service.slug}`}
                   className="p-8 rounded-2xl border border-white/10 bg-neutral-900/40 backdrop-blur-xl hover:border-white/30 transition-all flex flex-col justify-between space-y-6 h-full group"
@@ -395,7 +398,7 @@ export default async function HomePage() {
       ======================================================== */}
       <section className="py-24 border-t border-white/10 bg-neutral-950/80 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 relative">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div data-reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-4 max-w-3xl">
               <span className="text-xs font-mono tracking-widest text-indigo-400 uppercase font-semibold flex items-center gap-2">
                 <Boxes className="w-4 h-4 text-indigo-400" />
@@ -417,7 +420,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {products.map((product: any) => {
               const statusLabel =
                 product.status === "internal"
@@ -429,7 +432,7 @@ export default async function HomePage() {
                   : "SEE DETAILS";
 
               return (
-                <TiltCard key={product.slug} maxTilt={6} glareOpacity={0.15}>
+                <TiltCard data-reveal key={product.slug} maxTilt={6} glareOpacity={0.15}>
                   <div className="p-6 sm:p-8 rounded-2xl border border-white/10 bg-neutral-900/50 backdrop-blur-xl hover:border-white/30 transition-all flex flex-col justify-between space-y-6 h-full group">
                     <div className="space-y-5">
                       {/* Product Image preview */}
@@ -523,7 +526,7 @@ export default async function HomePage() {
           5. FEATURED CASE STUDIES / WORK (Genuine Engineering Work)
       ======================================================== */}
       <section className="py-24 border-t border-white/10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+        <div data-reveal className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div>
             <span className="text-xs font-mono tracking-widest text-amber-400 uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
@@ -544,7 +547,7 @@ export default async function HomePage() {
 
         <div className="space-y-12">
           {projects.map((project: any) => (
-            <TiltCard key={project.slug} maxTilt={4} glareOpacity={0.12}>
+            <TiltCard data-reveal key={project.slug} maxTilt={4} glareOpacity={0.12}>
               <div className="p-8 sm:p-12 rounded-3xl border border-white/10 bg-neutral-900/40 backdrop-blur-2xl hover:border-white/30 transition-all grid grid-cols-1 lg:grid-cols-12 gap-8 items-center group">
                 <div className="lg:col-span-7 space-y-5">
                   <div className="flex items-center gap-3 text-xs font-mono text-neutral-400">
@@ -610,7 +613,7 @@ export default async function HomePage() {
       ======================================================== */}
       <section className="py-24 border-t border-white/10 bg-neutral-950/60 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-16 space-y-3">
+          <div data-reveal className="max-w-3xl mb-16 space-y-3">
             <span className="text-xs font-mono tracking-widest text-cyan-400 uppercase font-semibold flex items-center gap-2">
               <Compass className="w-4 h-4 text-cyan-400" />
               // Delivery Methodology
@@ -623,9 +626,10 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {ENGINEERING_APPROACH.map((step) => (
               <div
+                data-reveal
                 key={step.step}
                 className="p-8 rounded-2xl border border-white/10 bg-neutral-900/40 backdrop-blur-xl space-y-4 flex flex-col justify-between"
               >
@@ -660,7 +664,10 @@ export default async function HomePage() {
       ======================================================== */}
       <section className="py-16 border-t border-white/10 bg-neutral-950 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-r from-[#673DE6]/15 via-[#09090b] to-[#673DE6]/10 p-6 sm:p-8 shadow-xl">
+          <div
+            data-reveal
+            className="animate-gradient-pan relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-r from-[#673DE6]/15 via-[#09090b] to-[#673DE6]/10 p-6 sm:p-8 shadow-xl"
+          >
             <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#673DE6]/10 blur-[120px] rounded-full pointer-events-none" />
             <div className="relative flex flex-col lg:flex-row items-center justify-between gap-6">
               <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
@@ -669,7 +676,7 @@ export default async function HomePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Hostinger Official Partner"
-                  className="shrink-0"
+                  className="shrink-0 animate-float-soft"
                 >
                   <img
                     src="/assets/hostinger/Badge_brand_dark_320×120.png"
@@ -717,7 +724,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left: Content */}
-            <div className="space-y-6">
+            <div data-reveal="left" className="space-y-6">
               <span className="text-xs font-mono tracking-widest text-red-400 uppercase font-semibold flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
                 // Video Content
@@ -742,7 +749,7 @@ export default async function HomePage() {
             </div>
 
             {/* Right: Video Preview Cards */}
-            <div className="grid grid-cols-3 gap-3">
+            <div data-reveal="right" className="grid grid-cols-3 gap-3">
               {/* Reel Preview */}
               <div className="rounded-2xl border border-white/10 bg-neutral-900/50 backdrop-blur-xl overflow-hidden aspect-[9/16] relative group hover:border-red-500/30 transition-all">
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10" />
@@ -788,7 +795,7 @@ export default async function HomePage() {
       ======================================================== */}
       <section className="py-28 border-t border-white/10 bg-black text-center relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-white/[0.03] rounded-full blur-[160px] pointer-events-none" />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative">
+        <div data-reveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-xs font-mono text-neutral-300">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="tracking-widest uppercase">START WITH YOUR WORKFLOW</span>

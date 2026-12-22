@@ -57,7 +57,7 @@ export default async function ServicesCatalogPage() {
       <CyberGlowMesh intensity="low" />
 
       {/* Header */}
-      <div className="max-w-3xl space-y-6 relative">
+      <div data-reveal className="max-w-3xl space-y-6 relative">
         <span className="text-xs font-mono tracking-widest text-cyan-400 uppercase font-semibold flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
           // Services
@@ -71,13 +71,13 @@ export default async function ServicesCatalogPage() {
       </div>
 
       {/* Services Grid with 3D Tilt */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative">
+      <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative">
         {services.map((service: any) => {
           const icon = iconMap[service.iconName] || (
             <Terminal className="w-6 h-6 text-white" />
           );
           return (
-            <TiltCard key={service.slug} maxTilt={8} glareOpacity={0.16}>
+            <TiltCard data-reveal key={service.slug} maxTilt={8} glareOpacity={0.16}>
               <div className="p-8 sm:p-10 rounded-2xl border border-white/10 bg-neutral-900/50 backdrop-blur-xl hover:border-white/30 transition-all flex flex-col justify-between space-y-8 h-full">
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">

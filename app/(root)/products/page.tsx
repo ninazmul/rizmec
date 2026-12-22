@@ -33,7 +33,7 @@ export default async function ProductsCatalogPage() {
       <CyberGlowMesh intensity="low" />
 
       {/* Header */}
-      <div className="max-w-3xl space-y-6 relative">
+      <div data-reveal className="max-w-3xl space-y-6 relative">
         <span className="text-xs font-mono tracking-widest text-indigo-400 uppercase font-semibold flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
           // Products &amp; Platforms
@@ -47,7 +47,7 @@ export default async function ProductsCatalogPage() {
       </div>
 
       {/* Products Grid with 3D Tilt */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 relative">
+      <div data-reveal-stagger className="grid grid-cols-1 lg:grid-cols-2 gap-8 relative">
         {products.map((product: any) => {
           const statusLabel =
             product.status === "internal"
@@ -59,7 +59,7 @@ export default async function ProductsCatalogPage() {
               : "VIEW DETAILS";
 
           return (
-            <TiltCard key={product.slug} maxTilt={6} glareOpacity={0.16}>
+            <TiltCard data-reveal key={product.slug} maxTilt={6} glareOpacity={0.16}>
               <div className="p-8 sm:p-12 rounded-2xl border border-white/10 bg-neutral-900/50 backdrop-blur-xl hover:border-white/30 transition-all flex flex-col justify-between space-y-8 h-full group">
                 <div className="space-y-6">
                   {/* Product Image preview if provided */}

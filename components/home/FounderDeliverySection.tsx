@@ -18,7 +18,7 @@ export function FounderDeliverySection({ founder, projects = [] }: FounderDelive
   return (
     <section className="py-14 sm:py-16 border-t border-white/10 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-7 flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+        <div data-reveal className="mb-7 flex flex-col md:flex-row md:items-end md:justify-between gap-3">
           <div>
             <span className="text-[10px] font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -33,7 +33,7 @@ export function FounderDeliverySection({ founder, projects = [] }: FounderDelive
           </p>
         </div>
 
-        <TiltCard maxTilt={3} glareOpacity={0.08}>
+        <TiltCard data-reveal maxTilt={3} glareOpacity={0.08}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 rounded-2xl border border-white/15 bg-neutral-900/45 p-5 sm:p-7 backdrop-blur-xl">
             <div className="lg:col-span-4 flex items-center gap-4 lg:border-r lg:border-white/10 lg:pr-7">
               <div className="w-16 h-16 rounded-xl overflow-hidden border border-white/20 bg-neutral-950 shrink-0">

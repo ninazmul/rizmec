@@ -33,7 +33,7 @@ export default async function WorkCatalogPage() {
       <CyberGlowMesh intensity="low" />
 
       {/* Header */}
-      <div className="max-w-3xl space-y-6 relative">
+      <div data-reveal className="max-w-3xl space-y-6 relative">
         <span className="text-xs font-mono tracking-widest text-amber-400 uppercase font-semibold flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
           // Production Case Studies
@@ -49,7 +49,7 @@ export default async function WorkCatalogPage() {
       {/* Projects List with 3D Tilt */}
       <div className="space-y-12 relative">
         {projects.map((project: any) => (
-          <TiltCard key={project.slug} maxTilt={4} glareOpacity={0.12}>
+          <TiltCard data-reveal key={project.slug} maxTilt={4} glareOpacity={0.12}>
             <div className="p-8 sm:p-12 rounded-3xl border border-white/10 bg-neutral-900/50 backdrop-blur-2xl hover:border-white/30 transition-all grid grid-cols-1 lg:grid-cols-12 gap-8 items-center group">
               <div className="lg:col-span-7 space-y-6">
                 <div className="flex items-center gap-3 text-xs font-mono text-neutral-400">

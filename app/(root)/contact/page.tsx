@@ -129,7 +129,7 @@ export default function ContactPage() {
   return (
     <div className="pt-36 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
       {/* Header */}
-      <div className="max-w-3xl space-y-6">
+      <div data-reveal className="max-w-3xl space-y-6">
         <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           // Commercial Engagement
@@ -142,7 +142,7 @@ export default function ContactPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-8 border-t border-white/10">
+      <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-8 border-t border-white/10">
         {/* Contact Form Container */}
         <div className="lg:col-span-8">
           {submitted ? (

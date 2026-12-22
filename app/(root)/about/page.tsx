@@ -49,7 +49,7 @@ export default async function AboutPage() {
       <CyberGlowMesh intensity="low" />
 
       {/* Header */}
-      <div className="max-w-3xl space-y-6 relative">
+      <div data-reveal className="max-w-3xl space-y-6 relative">
         <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           // About RIZMEC
@@ -63,7 +63,7 @@ export default async function AboutPage() {
       </div>
 
       {/* Brand Philosophy / Manifesto with 3D Depth */}
-      <TiltCard maxTilt={4} glareOpacity={0.12}>
+      <TiltCard data-reveal maxTilt={4} glareOpacity={0.12}>
         <div className="p-8 sm:p-14 rounded-3xl border border-white/15 bg-neutral-900/50 backdrop-blur-2xl space-y-8 shadow-2xl relative">
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -87,7 +87,7 @@ export default async function AboutPage() {
 
       {/* Founder-led delivery and project process */}
       <div className="space-y-8 relative">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div data-reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="text-xs font-mono tracking-widest text-cyan-400 uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
@@ -107,7 +107,7 @@ export default async function AboutPage() {
           </a>
         </div>
 
-        <TiltCard maxTilt={4} glareOpacity={0.12}>
+        <TiltCard data-reveal maxTilt={4} glareOpacity={0.12}>
           <div className="p-8 sm:p-12 rounded-3xl border border-white/15 bg-neutral-900/60 backdrop-blur-2xl space-y-10 shadow-2xl relative overflow-hidden">
             {/* Subtle decorative glow */}
             <div className="absolute -right-24 -top-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -200,7 +200,7 @@ export default async function AboutPage() {
 
       {/* Engineering Principles */}
       <div className="space-y-12 relative">
-        <div>
+        <div data-reveal>
           <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-semibold flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             // Core Principles
@@ -210,8 +210,8 @@ export default async function AboutPage() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <TiltCard maxTilt={8} glareOpacity={0.15}>
+        <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <TiltCard data-reveal maxTilt={8} glareOpacity={0.15}>
             <div className="p-8 rounded-2xl border border-white/10 bg-neutral-900/40 backdrop-blur-xl space-y-4 h-full">
               <div className="font-mono text-2xl font-black text-white text-chrome">01</div>
               <h3 className="text-lg font-bold text-white">Business-First Architecture</h3>
@@ -221,7 +221,7 @@ export default async function AboutPage() {
             </div>
           </TiltCard>
 
-          <TiltCard maxTilt={8} glareOpacity={0.15}>
+          <TiltCard data-reveal maxTilt={8} glareOpacity={0.15}>
             <div className="p-8 rounded-2xl border border-white/10 bg-neutral-900/40 backdrop-blur-xl space-y-4 h-full">
               <div className="font-mono text-2xl font-black text-white text-chrome">02</div>
               <h3 className="text-lg font-bold text-white">Production Reliability</h3>
@@ -231,7 +231,7 @@ export default async function AboutPage() {
             </div>
           </TiltCard>
 
-          <TiltCard maxTilt={8} glareOpacity={0.15}>
+          <TiltCard data-reveal maxTilt={8} glareOpacity={0.15}>
             <div className="p-8 rounded-2xl border border-white/10 bg-neutral-900/40 backdrop-blur-xl space-y-4 h-full">
               <div className="font-mono text-2xl font-black text-white text-chrome">03</div>
               <h3 className="text-lg font-bold text-white">Direct Technical Ownership</h3>
@@ -244,7 +244,7 @@ export default async function AboutPage() {
       </div>
 
       {/* Global Client Focus Strip */}
-      <TiltCard maxTilt={3} glareOpacity={0.1}>
+      <TiltCard data-reveal maxTilt={3} glareOpacity={0.1}>
         <div className="p-8 sm:p-12 rounded-3xl border border-white/15 bg-neutral-950/80 backdrop-blur-xl flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
           <div className="space-y-2 text-center md:text-left">
             <h3 className="text-2xl font-bold text-white tracking-tight">
@@ -265,7 +265,7 @@ export default async function AboutPage() {
 
       {/* Founder & Leadership Showcase (Founder-Only) */}
       <div className="space-y-12 relative">
-        <div>
+        <div data-reveal>
           <span className="text-xs font-mono tracking-widest text-cyan-400 uppercase font-semibold flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
             // Leadership
@@ -281,7 +281,7 @@ export default async function AboutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Founder Card */}
           <div className="lg:col-span-7">
-            <TiltCard maxTilt={6} glareOpacity={0.15}>
+            <TiltCard data-reveal maxTilt={6} glareOpacity={0.15}>
               <div className="p-8 sm:p-10 rounded-3xl border border-white/15 bg-neutral-900/50 backdrop-blur-2xl space-y-6 shadow-2xl">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                   <div className="w-24 h-24 rounded-2xl overflow-hidden border border-white/20 bg-neutral-950 shrink-0">

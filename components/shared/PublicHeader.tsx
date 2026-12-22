@@ -61,7 +61,7 @@ export default function PublicHeader() {
                   href={link.href}
                   className={`relative px-4 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase transition-all duration-200 ${isActive
                       ? "bg-white text-black shadow-lg font-semibold"
-                      : "text-neutral-400 hover:text-white hover:bg-white/5"
+                      : "nav-underline text-neutral-400 hover:text-white hover:bg-white/5 hover:-translate-y-px"
                     }`}
                 >
                   {link.label}
@@ -109,14 +109,15 @@ export default function PublicHeader() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-neutral-950/95 backdrop-blur-2xl border-b border-white/10 px-4 pt-4 pb-8 space-y-4">
+        <div className="md:hidden animate-drawer-in bg-neutral-950/95 backdrop-blur-2xl border-b border-white/10 px-4 pt-4 pb-8 space-y-4">
           <div className="flex flex-col space-y-2">
-            {navLinks.map((link) => (
+            {navLinks.map((link, index) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2.5 text-sm uppercase tracking-wider text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg font-mono transition-colors"
+                style={{ animationDelay: `${60 + index * 45}ms` }}
+                className="animate-drawer-in px-3 py-2.5 text-sm uppercase tracking-wider text-neutral-300 hover:text-white hover:bg-white/5 hover:translate-x-1 rounded-lg font-mono transition-all"
               >
                 {link.label}
               </Link>
@@ -124,7 +125,8 @@ export default function PublicHeader() {
             <Link
               href="/dashboard"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2.5 text-sm uppercase tracking-wider text-neutral-400 hover:text-white rounded-lg font-mono transition-colors"
+              style={{ animationDelay: `${60 + navLinks.length * 45}ms` }}
+              className="animate-drawer-in px-3 py-2.5 text-sm uppercase tracking-wider text-neutral-400 hover:text-white hover:translate-x-1 rounded-lg font-mono transition-all"
             >
               Client / Employee Portal
             </Link>

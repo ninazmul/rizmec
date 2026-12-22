@@ -385,6 +385,130 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ==============================================================================
+   Motion System
+   Performance-first: transform/opacity only. Scroll reveals are gated behind a
+   JS-added `reveal-ready` class so first paint is never delayed or hidden
+   (keeps the Speed Index gains) — without JS everything simply stays visible.
+   ============================================================================== */
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.reveal-ready [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+}
+
+html.reveal-ready [data-reveal="left"]:not(.is-revealed) {
+  transform: translate3d(-28px, 0, 0);
+}
+
+html.reveal-ready [data-reveal="right"]:not(.is-revealed) {
+  transform: translate3d(28px, 0, 0);
+}
+
+html.reveal-ready [data-reveal="scale"]:not(.is-revealed) {
+  transform: scale(0.97);
+}
+
+/* Cascading reveal for grids of items (approximates a 3-column rhythm) */
+[data-reveal-stagger] > [data-reveal]:nth-child(3n + 2).is-revealed {
+  transition-delay: 70ms;
+}
+[data-reveal-stagger] > [data-reveal]:nth-child(3n + 3).is-revealed {
+  transition-delay: 140ms;
+}
+
+/* Mobile drawer entrance */
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-drawer-in {
+  animation: drawer-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Gentle ambient float for decorative elements */
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+.animate-float-soft {
+  animation: float-soft 7s ease-in-out infinite;
+}
+
+/* Slow gradient drift for hero halos and accent surfaces */
+@keyframes gradient-pan {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+.animate-gradient-pan {
+  background-size: 200% 200%;
+  animation: gradient-pan 16s ease-in-out infinite;
+}
+
+/* Nav link underline that grows in on hover */
+.nav-underline {
+  position: relative;
+}
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.3rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-underline:hover::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-ready [data-reveal]:not(.is-revealed) {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal].is-revealed {
+    transition: none;
+  }
+  .animate-drawer-in,
+  .animate-float-soft,
+  .animate-gradient-pan {
+    animation: none !important;
+  }
+  .nav-underline::after {
+    transition: none;
+  }
+}
+
+/* ==============================================================================
    Universal Print Stylesheet Rules
    ============================================================================== */
 @media print {
