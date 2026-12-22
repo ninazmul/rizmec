@@ -4,8 +4,10 @@ import React from "react";
 import { Metadata } from "next";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { requireDashboardAccess } from "@/lib/auth/rbac";
+import { hasPermission } from "@/lib/auth/rbac-rules";
 import AdminSidebar from "./components/AdminSidebar";
 import NotificationBell from "./components/NotificationBell";
+import AssistantToggle from "./components/AssistantToggle";
 import { cookies } from "next/headers";
 import { Show, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
@@ -42,6 +44,8 @@ export default async function DashboardLayout({
   if (needsOnboarding) {
     redirect("/onboarding");
   }
+
+  const canUseAssistant = hasPermission(access, "ai", "create");
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
@@ -90,6 +94,8 @@ export default async function DashboardLayout({
           {children}
         </div>
       </main>
+
+      {canUseAssistant && <AssistantToggle />}
     </SidebarProvider>
   );
 }

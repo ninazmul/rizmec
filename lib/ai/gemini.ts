@@ -39,7 +39,7 @@ export function getGeminiApiKey(): string {
 }
 
 export function getGeminiModel(): string {
-  return process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  return process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 }
 
 export function isGeminiConfigured(): boolean {
@@ -182,4 +182,131 @@ export function stripFences(raw: string): string {
   if (!raw) return "";
   const fence = raw.trim().match(/```(?:\w+)?\s*([\s\S]*?)```/);
   return (fence ? fence[1] : raw).trim();
+}
+
+// ==============================================================================
+// Tool calling (function calling) — powers the dashboard automation assistant.
+// ==============================================================================
+
+export interface GeminiToolDeclaration {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+}
+
+/** A single conversation turn. Roles are limited to "user" and "model". */
+export interface GeminiContent {
+  role: "user" | "model";
+  /** Raw parts. When echoing a model turn back, pass the exact parts we returned
+   *  so Gemini's `thoughtSignature` is preserved (required for tools to work). */
+  parts: any[];
+}
+
+export interface GeminiFunctionCall {
+  name: string;
+  args: Record<string, any>;
+}
+
+export interface GeminiTurnResult {
+  ok: boolean;
+  text: string;
+  /** Raw model parts, preserved verbatim for safe echo-back on the next turn. */
+  parts: any[];
+  functionCalls: GeminiFunctionCall[];
+  error?: string;
+}
+
+export interface GeminiTurnOptions {
+  contents: GeminiContent[];
+  systemInstruction?: string;
+  tools?: GeminiToolDeclaration[];
+  temperature?: number;
+  maxOutputTokens?: number;
+  model?: string;
+}
+
+/**
+ * Multi-turn generateContent call that supports tool (function) declarations.
+ * Never throws — always resolves with an `ok` flag.
+ */
+export async function geminiTurn(
+  options: GeminiTurnOptions,
+): Promise<GeminiTurnResult> {
+  const empty: GeminiTurnResult = {
+    ok: false,
+    text: "",
+    parts: [],
+    functionCalls: [],
+  };
+
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    return {
+      ...empty,
+      error:
+        "GEMINI_API_KEY is not configured. Add it to .env.local (see docs/AI_SETUP.md).",
+    };
+  }
+
+  const model = options.model || getGeminiModel();
+  const url = `${GEMINI_API_BASE}/${model}:generateContent`;
+
+  const body: Record<string, unknown> = {
+    contents: options.contents,
+    generationConfig: {
+      temperature: options.temperature ?? 0.6,
+      maxOutputTokens: options.maxOutputTokens ?? 4096,
+    },
+  };
+  if (options.systemInstruction) {
+    body.systemInstruction = { parts: [{ text: options.systemInstruction }] };
+  }
+  if (options.tools && options.tools.length > 0) {
+    body.tools = [{ functionDeclarations: options.tools }];
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+
+    const data: any = await res.json().catch(() => null);
+
+    if (!res.ok) {
+      return {
+        ...empty,
+        error:
+          data?.error?.message ||
+          `Gemini request failed with status ${res.status}.`,
+      };
+    }
+
+    const candidate = data?.candidates?.[0];
+    const parts: any[] = candidate?.content?.parts || [];
+    const text =
+      parts
+        .map((p: any) => p?.text)
+        .filter(Boolean)
+        .join("\n")
+        .trim() || "";
+    const functionCalls: GeminiFunctionCall[] = parts
+      .filter((p: any) => p?.functionCall?.name)
+      .map((p: any) => ({
+        name: p.functionCall.name,
+        args: p.functionCall.args || {},
+      }));
+
+    return { ok: true, text, parts, functionCalls };
+  } catch (err: any) {
+    return {
+      ...empty,
+      error: err?.message || "Network error while contacting Gemini.",
+    };
+  }
 }

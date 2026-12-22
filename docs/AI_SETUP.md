@@ -29,8 +29,8 @@ Add the following to `.env.local` (see `.env.example` for the full template):
 # Required — enables every AI feature
 GEMINI_API_KEY=your_gemini_api_key
 
-# Optional — defaults to gemini-2.5-flash
-GEMINI_MODEL=gemini-2.5-flash
+# Optional — defaults to gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 > `GOOGLE_API_KEY` is also accepted as a fallback for `GEMINI_API_KEY`.
@@ -100,6 +100,40 @@ sends.
 
 ---
 
+## 6. Dashboard Assistant (global chat toggle)
+
+A floating **Assistant** button sits bottom-right on **every** dashboard page for
+`admin` and `super_admin` users. It is an autonomous agent, not just a chat box:
+it can run real dashboard operations on command.
+
+- **What it can do** — full CRUD on leads, clients, projects, quotations,
+  invoices, services, products, team members, testimonials, mail campaigns and
+  contact messages; plus workflows (convert a quotation to an invoice, email a
+  quotation, mark an invoice paid, send a mail campaign, research prospects,
+  draft/send outreach, generate the daily briefing, update company settings) and
+  page navigation.
+- **How it works** — Gemini function calling (`geminiTurn`). Each tool call is
+  routed to the **real, permission-guarded server actions**, so RBAC and
+  business logic (totals, invoice/quote numbers, notifications) always apply.
+- **Autonomy** — the assistant executes immediately without an approval step
+  (configured per deployment). Destructive `delete_*` tools only run when the
+  user explicitly asks. The agent loop is bounded to 8 steps per message.
+- **History** — stored in the `AiAssistantMessage` collection and shared across
+  pages; clear it from the panel header.
+- **Access** — requires `ai:create`, i.e. `admin`/`super_admin` only. `moderator`
+  does not see the toggle.
+
+### Tuning
+
+- Model & key come from the same `GEMINI_API_KEY` / `GEMINI_MODEL` variables.
+- Tools live in `lib/ai/assistant/tools.ts`; the system prompt and loop live in
+  `lib/ai/assistant/agent.ts`. Add a tool by registering its declaration + a
+  `run()` that calls a server action.
+- **Free-tier note**: function calling plus multi-step loops consume quota
+  quickly. If you see `429 RESOURCE_EXHAUSTED`, enable billing or use a paid key.
+
+---
+
 ## Troubleshooting
 
 | Symptom | Fix |
@@ -114,7 +148,11 @@ sends.
 
 ## Related files
 
-- `lib/ai/gemini.ts` — dependency-free Gemini REST client (grounding + JSON).
+- `lib/ai/gemini.ts` — dependency-free Gemini REST client (grounding + JSON + function calling).
 - `lib/ai/types.ts` — shared DTOs for all AI features.
+- `lib/ai/assistant/tools.ts` — dashboard assistant tool registry (CRUD + workflows).
+- `lib/ai/assistant/agent.ts` — the assistant's bounded tool-calling loop + system prompt.
 - `lib/actions/ai.actions.ts` — server actions (briefing, advisor, lead finder, outreach, unsubscribe).
+- `lib/actions/assistant.actions.ts` — dashboard assistant server actions (ask, history, clear).
+- `app/dashboard/components/AssistantToggle.tsx` — the global floating chat widget.
 - `app/dashboard/ai/` — the Copilot UI and its four panels.

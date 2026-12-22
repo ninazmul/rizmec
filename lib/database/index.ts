@@ -19,6 +19,7 @@ import "./models/notification.model";
 import "./models/contactMessage.model";
 import "./models/aiOutreach.model";
 import "./models/aiChatMessage.model";
+import "./models/aiAssistantMessage.model";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
