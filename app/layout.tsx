@@ -8,23 +8,23 @@ import { Toaster } from "@/components/ui/toaster";
 import JsonLd from "@/components/seo/JsonLd";
 import "./globals.css";
 
+// All three families are variable fonts, so omitting `weight` loads a single
+// variable file per family (3 files total) instead of one file per weight (16),
+// which cuts the number of preloaded font requests competing with first paint.
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-space",
   display: "swap",
 });
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
   variable: "--font-inter",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-mono",
   display: "swap",
 });

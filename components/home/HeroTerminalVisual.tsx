@@ -14,12 +14,9 @@ import { TiltCard } from "@/components/ui/TiltCard";
 
 export function HeroTerminalVisual() {
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 40 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="lg:col-span-5 relative w-full perspective-2000"
-    >
+    // Rendered visible on first paint (no entrance fade) so above-the-fold
+    // content is not withheld from the Speed Index filmstrip.
+    <div className="lg:col-span-5 relative w-full perspective-2000">
       {/* Background Animated Gradient Halo */}
       <div className="absolute -inset-2 rounded-3xl bg-gradient-to-r from-cyan-500/15 via-emerald-500/10 to-indigo-500/15 blur-2xl opacity-60 pointer-events-none" />
 
@@ -138,6 +135,6 @@ export function HeroTerminalVisual() {
           </div>
         </div>
       </TiltCard>
-    </motion.div>
+    </div>
   );
 }
