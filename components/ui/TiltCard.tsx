@@ -6,6 +6,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 interface TiltCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   className?: string;
+  roundedClassName?: string;
   maxTilt?: number;
   glareOpacity?: number;
   glowColor?: string;
@@ -15,6 +16,7 @@ interface TiltCardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function TiltCard({
   children,
   className = "",
+  roundedClassName = "rounded-2xl",
   maxTilt = 10,
   glareOpacity = 0.16,
   glowColor = "rgba(255, 255, 255, 0.22)",
@@ -103,17 +105,19 @@ export function TiltCard({
               }
             : undefined
         }
-        className="relative w-full h-full rounded-2xl transition-shadow duration-300 will-change-transform active:scale-[0.995] md:active:scale-100"
+        className={`relative w-full h-full ${roundedClassName} transition-shadow duration-300 will-change-transform active:scale-[0.995] md:active:scale-100`}
       >
         {/* Dynamic Pointer Follower Specular Glare */}
         {canTilt && isHovered && (
-          <div
-            className="pointer-events-none absolute -inset-px rounded-[inherit] z-30 transition-opacity duration-300"
-            style={{
-              opacity: glareOpacity,
-              background: `radial-gradient(420px circle at ${glarePosition.x}% ${glarePosition.y}%, ${glowColor}, transparent 70%)`,
-            }}
-          />
+          <div className="pointer-events-none absolute -inset-px rounded-[inherit] overflow-hidden z-30">
+            <div
+              className="w-full h-full transition-opacity duration-300"
+              style={{
+                opacity: glareOpacity,
+                background: `radial-gradient(420px circle at ${glarePosition.x}% ${glarePosition.y}%, ${glowColor}, transparent 70%)`,
+              }}
+            />
+          </div>
         )}
 
         {/* Card Content with 3D Preservation */}

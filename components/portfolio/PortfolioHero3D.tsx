@@ -178,7 +178,8 @@ export function PortfolioHero3D({
                     maxTilt={12}
                     glareOpacity={0.25}
                     glowColor={tokens.glowRgba}
-                    className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44"
+                    roundedClassName="rounded-full"
+                    className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full"
                   >
                     <div className="w-full h-full rounded-full p-1 sm:p-1.5 bg-neutral-950 ring-2 ring-white/25 shadow-[0_16px_40px_rgba(0,0,0,0.85)] overflow-hidden group">
                       <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 relative">
