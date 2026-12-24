@@ -210,16 +210,26 @@ export function TechMasteryMatrix({
             </div>
 
             <div className="flex flex-wrap gap-2 sm:gap-2.5">
-              {filteredTechnologies.map((tech, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => { setSearchQuery(tech); setSelectedCategory("ALL"); }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] text-neutral-200 border border-white/10 ${tokens.accentBorderHover} hover:bg-white/[0.08] hover:text-white hover:-translate-y-0.5 transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300`}
-                >
-                  {tech}
-                </button>
-              ))}
+              {filteredTechnologies.map((tech, idx) => {
+                const isActive = searchQuery.toLowerCase() === tech.toLowerCase();
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery(isActive ? "" : tech);
+                      setSelectedCategory("ALL");
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-mono border transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+                      isActive
+                        ? "bg-white text-black border-white font-bold shadow-md"
+                        : `bg-white/[0.04] text-neutral-200 border-white/10 ${tokens.accentBorderHover} hover:bg-white/[0.08] hover:text-white hover:-translate-y-0.5`
+                    }`}
+                  >
+                    {tech}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </TiltCard>

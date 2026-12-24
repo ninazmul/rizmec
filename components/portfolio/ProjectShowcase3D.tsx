@@ -1,8 +1,19 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { FolderGit2, ArrowUpRight, ExternalLink, Activity, Zap, Layers, X } from "lucide-react";
+import {
+  FolderGit2,
+  ArrowUpRight,
+  ExternalLink,
+  Activity,
+  Zap,
+  Layers,
+  X,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { getPortfolioTheme } from "./portfolioTheme";
@@ -61,43 +72,160 @@ function getProjectDomain(project: ProjectItem) {
 
 export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: ProjectShowcase3DProps) {
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [selectedDomain, setSelectedDomain] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const tokens = getPortfolioTheme(theme);
 
+  const domains = useMemo(() => {
+    const unique = new Set<string>();
+    let hasFeatured = false;
+    projects.forEach((p) => {
+      if (p.featured) hasFeatured = true;
+      unique.add(getProjectDomain(p));
+    });
+    return [
+      "ALL",
+      ...(hasFeatured ? ["FEATURED"] : []),
+      ...Array.from(unique),
+    ];
+  }, [projects]);
+
+  const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return projects.filter((project) => {
+      const matchesDomain =
+        selectedDomain === "ALL" ||
+        (selectedDomain === "FEATURED" && Boolean(project.featured)) ||
+        getProjectDomain(project) === selectedDomain;
+
+      if (!matchesDomain) return false;
+      if (!q) return true;
+
+      const haystack = `${project.title} ${project.role || ""} ${project.description || ""} ${(project.technologies || []).join(" ")}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [projects, selectedDomain, searchQuery]);
+
+  const selectedProject =
+    selectedIndex !== null && filteredProjects[selectedIndex]
+      ? filteredProjects[selectedIndex]
+      : null;
+
   useEffect(() => {
-    if (!selectedProject) return;
+    if (selectedIndex === null) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedProject(null);
+      if (e.key === "Escape") setSelectedIndex(null);
+      if (e.key === "ArrowRight") {
+        setSelectedIndex((idx) =>
+          idx === null ? null : (idx + 1) % Math.max(1, filteredProjects.length)
+        );
+      }
+      if (e.key === "ArrowLeft") {
+        setSelectedIndex((idx) =>
+          idx === null
+            ? null
+            : (idx - 1 + filteredProjects.length) % Math.max(1, filteredProjects.length)
+        );
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedProject]);
+  }, [selectedIndex, filteredProjects.length]);
 
   if (!projects || projects.length === 0) {
     return null;
   }
 
-  const visibleProjects = projects.slice(0, visibleCount);
-  const hasMore = visibleCount < projects.length;
-  const remaining = projects.length - visibleCount;
+  const isFiltered = selectedDomain !== "ALL" || searchQuery.trim().length > 0;
+  const visibleProjects = isFiltered
+    ? filteredProjects
+    : filteredProjects.slice(0, visibleCount);
+  const hasMore = !isFiltered && visibleCount < filteredProjects.length;
+  const remaining = filteredProjects.length - visibleCount;
 
   return (
     <section id="projects" className="space-y-8 sm:space-y-10 pt-14 sm:pt-16 border-t border-white/10 scroll-mt-24">
-      <div className="space-y-2">
-        <span
-          className={`text-xs font-mono tracking-widest ${tokens.accentText} uppercase font-semibold flex items-center gap-2`}
-        >
-          <FolderGit2 className="w-4 h-4" />
-          <span>// Engineering Showcase</span>
-        </span>
-        <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-chrome">
-          Featured Architecture &amp; Projects
-        </h2>
-        <p className="text-xs sm:text-sm text-neutral-400 font-light max-w-xl">
-          Mission-critical systems, distributed applications, and engineering deliverables built with measurable impact.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+        <div className="space-y-2">
+          <span
+            className={`text-xs font-mono tracking-widest ${tokens.accentText} uppercase font-semibold flex items-center gap-2`}
+          >
+            <FolderGit2 className="w-4 h-4" />
+            <span>// Engineering Showcase</span>
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-chrome">
+            Featured Architecture &amp; Projects
+          </h2>
+          <p className="text-xs sm:text-sm text-neutral-400 font-light max-w-xl">
+            Mission-critical systems, distributed applications, and engineering deliverables built with measurable impact.
+          </p>
+        </div>
+
+        {projects.length > 2 && (
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSelectedIndex(null);
+              }}
+              placeholder="Filter projects or stack..."
+              aria-label="Filter projects by title, role, or stack"
+              className="w-full pl-10 pr-9 py-2.5 bg-neutral-900/80 border border-white/10 rounded-xl text-sm sm:text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-white/30 transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedIndex(null);
+                }}
+                aria-label="Clear project filter"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-white"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
+
+      {/* Domain Filter Pills */}
+      {projects.length > 2 && domains.length > 2 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          {domains.map((domain) => {
+            const isSelected = selectedDomain === domain;
+            return (
+              <button
+                key={domain}
+                type="button"
+                onClick={() => {
+                  setSelectedDomain(domain);
+                  setSelectedIndex(null);
+                }}
+                className={`relative px-3.5 py-2 rounded-xl text-xs font-mono uppercase tracking-wider whitespace-nowrap transition-colors shrink-0 ${
+                  isSelected
+                    ? "text-black font-bold"
+                    : "text-neutral-400 hover:text-white bg-white/[0.04] border border-white/10"
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="projectFilterPill"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-xl bg-white shadow-md shadow-white/10 -z-10"
+                  />
+                )}
+                {domain}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
         {visibleProjects.map((project, idx) => (
@@ -126,10 +254,10 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-indigo-500/20 transition-colors duration-500" />
 
                 <div className="space-y-4 relative z-10">
-                  {project.imageUrl && (
+                  {project.imageUrl ? (
                     <button
                       type="button"
-                      onClick={() => setSelectedProject(project)}
+                      onClick={() => setSelectedIndex(idx)}
                       className="block w-full aspect-video rounded-2xl overflow-hidden bg-neutral-950 border border-white/10 relative shadow-inner text-left group/img"
                       aria-label={`Inspect ${project.title}`}
                     >
@@ -144,8 +272,15 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
                         </span>
                       </div>
                     </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIndex(idx)}
+                      className="aspect-[16/6] w-full rounded-xl border border-dashed border-cyan-200/20 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,.12),transparent_65%)] text-[10px] font-mono uppercase tracking-[.2em] text-cyan-100/70 hover:border-cyan-200/40 transition-colors"
+                    >
+                      System map · quick inspect
+                    </button>
                   )}
-                  {!project.imageUrl && <button type="button" onClick={() => setSelectedProject(project)} className="aspect-[16/6] w-full rounded-xl border border-dashed border-cyan-200/20 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,.12),transparent_65%)] text-[10px] font-mono uppercase tracking-[.2em] text-cyan-100/70 hover:border-cyan-200/40">System map · quick inspect</button>}
 
                   {/* Role & Badge */}
                   <div className="flex items-center justify-between gap-2 text-xs font-mono text-neutral-400">
@@ -153,8 +288,14 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
                       {project.role || "Lead Architect"}
                     </span>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <span className="rounded-full border border-cyan-200/15 bg-cyan-200/[0.05] px-2 py-0.5 text-[9px] text-cyan-100/80">{getProjectDomain(project)}</span>
-                      {project.featured && <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px]">Featured</span>}
+                      <span className="rounded-full border border-cyan-200/15 bg-cyan-200/[0.05] px-2 py-0.5 text-[9px] text-cyan-100/80">
+                        {getProjectDomain(project)}
+                      </span>
+                      {project.featured && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px]">
+                          Featured
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -187,17 +328,29 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
                     </div>
                   )}
 
-                  {/* Technologies */}
+                  {/* Clickable Stack Chips */}
                   {project.technologies && project.technologies.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {project.technologies.map((t, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/[0.04] text-neutral-300 border border-white/10"
-                        >
-                          {t}
-                        </span>
-                      ))}
+                      {project.technologies.map((t, tIdx) => {
+                        const isActiveTech = searchQuery.toLowerCase() === t.toLowerCase();
+                        return (
+                          <button
+                            key={tIdx}
+                            type="button"
+                            onClick={() =>
+                              setSearchQuery(isActiveTech ? "" : t)
+                            }
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition-colors ${
+                              isActiveTech
+                                ? "bg-white text-black border-white font-bold"
+                                : "bg-white/[0.04] text-neutral-300 border-white/10 hover:border-white/30 hover:text-white"
+                            }`}
+                            title={isActiveTech ? "Clear filter" : `Filter by ${t}`}
+                          >
+                            {t}
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -240,7 +393,7 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setSelectedProject(project)}
+                      onClick={() => setSelectedIndex(idx)}
                       className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-white font-semibold transition-colors"
                     >
                       <Layers className="w-3.5 h-3.5" />
@@ -252,6 +405,22 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
             </TiltCard>
           </motion.div>
         ))}
+
+        {visibleProjects.length === 0 && (
+          <div className="col-span-full py-12 text-center text-neutral-500 font-mono text-xs border border-dashed border-white/10 rounded-2xl space-y-2">
+            <p>No matching projects found.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedDomain("ALL");
+              }}
+              className="text-cyan-400 hover:underline"
+            >
+              Reset filters
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Show More */}
@@ -270,14 +439,14 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
         </div>
       )}
 
-      {/* Quick-Inspect Architecture Modal */}
+      {/* Quick-Inspect Architecture Modal with Prev/Next Navigation */}
       <AnimatePresence>
-        {selectedProject && (
+        {selectedProject && selectedIndex !== null && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
+            onClick={() => setSelectedIndex(null)}
             className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
           >
             <motion.div
@@ -293,19 +462,54 @@ export function ProjectShowcase3D({ projects = [], theme = "obsidian" }: Project
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <span className={`text-xs font-mono uppercase tracking-wider ${tokens.accentText}`}>
-                    {selectedProject.role || "Lead Architect"}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-xs font-mono uppercase tracking-wider ${tokens.accentText}`}>
+                      {selectedProject.role || "Lead Architect"}
+                    </span>
+                    <span className="text-neutral-600">&bull;</span>
+                    <span className="text-[11px] font-mono text-neutral-400">
+                      {selectedIndex + 1} / {filteredProjects.length}
+                    </span>
+                  </div>
                   <h3 className="text-2xl font-bold text-white">{selectedProject.title}</h3>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(null)}
-                  aria-label="Close modal"
-                  className="p-2 rounded-xl border border-white/10 bg-white/[0.04] text-neutral-400 hover:text-white"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {filteredProjects.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedIndex(
+                            (selectedIndex - 1 + filteredProjects.length) % filteredProjects.length
+                          )
+                        }
+                        aria-label="Previous project"
+                        className="p-2 rounded-xl border border-white/10 bg-white/[0.04] text-neutral-400 hover:text-white"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedIndex((selectedIndex + 1) % filteredProjects.length)
+                        }
+                        aria-label="Next project"
+                        className="p-2 rounded-xl border border-white/10 bg-white/[0.04] text-neutral-400 hover:text-white"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIndex(null)}
+                    aria-label="Close modal"
+                    className="p-2 rounded-xl border border-white/10 bg-white/[0.04] text-neutral-400 hover:text-white"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {selectedProject.imageUrl && (

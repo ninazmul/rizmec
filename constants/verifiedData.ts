@@ -120,6 +120,12 @@ export const FOUNDER_INFO = {
     "Cut client onboarding time by 25% with reusable RBAC and workflow modules; delivered n8n, Make, and RAG workflows.",
     "Holds NSDA Web Design (Level-3), Phitron DSA, and HackerRank Software Engineer and Problem Solving credentials.",
   ],
+  impactStats: [
+    { label: "Apps shipped", value: "30+" },
+    { label: "REST API latency", value: "−30%" },
+    { label: "Query time", value: "−40%" },
+    { label: "Manual ops", value: "−25%" },
+  ],
   socialLinks: {
     github: "https://github.com/ninazmul",
     linkedin: "https://www.linkedin.com/company/rizmec",

@@ -182,6 +182,7 @@ export async function getMyProfile() {
           education: [],
           certifications: [],
           customProjects: [],
+          impactStats: [],
           themeConfig: { preset: "obsidian", effect3D: "tilt", accentColor: "" },
           contactInfo: { personalEmail: access.email, publicEmail: true },
           availability: { status: "open_to_work", label: "Open for new opportunities & consulting" },
@@ -216,6 +217,7 @@ export async function updateMyProfile(data: {
   certifications?: any[];
   customProjects?: any[];
   achievements?: string[];
+  impactStats?: Array<{ label: string; value: string }>;
   resumeUrl?: string;
   themeConfig?: any;
   contactInfo?: any;
@@ -284,6 +286,7 @@ export async function updateMyProfile(data: {
         availability: data.availability || { status: "open_to_work", label: "Open for new opportunities" },
         seo: data.seo || {},
         achievements: data.achievements || [],
+        impactStats: data.impactStats || [],
         resumeUrl: data.resumeUrl || "",
         socialLinks: data.socialLinks || {},
         published: true,

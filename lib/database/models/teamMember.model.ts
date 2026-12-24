@@ -59,6 +59,11 @@ export interface IAvailability {
   label?: string;
 }
 
+export interface IImpactStat {
+  label: string;
+  value: string;
+}
+
 export interface ISeoConfig {
   customTitle?: string;
   customDescription?: string;
@@ -89,6 +94,7 @@ export interface ITeamMember extends Document {
   availability?: IAvailability;
   seo?: ISeoConfig;
   achievements: string[];
+  impactStats?: IImpactStat[];
   resumeUrl?: string;
   socialLinks: {
     github?: string;
@@ -137,6 +143,14 @@ const CertificationSchema = new Schema<ICertification>(
     issuer: { type: String, required: true },
     year: { type: String, required: true },
     credentialUrl: { type: String, default: "" },
+  },
+  { _id: false },
+);
+
+const ImpactStatSchema = new Schema<IImpactStat>(
+  {
+    label: { type: String, required: true },
+    value: { type: String, required: true },
   },
   { _id: false },
 );
@@ -204,6 +218,7 @@ const TeamMemberSchema = new Schema<ITeamMember>(
       customDescription: { type: String, default: "" },
     },
     achievements: { type: [String], default: [] },
+    impactStats: { type: [ImpactStatSchema], default: [] },
     resumeUrl: { type: String, default: "" },
     socialLinks: {
       github: { type: String, default: "" },

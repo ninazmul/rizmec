@@ -12,8 +12,10 @@ import {
   ExternalLink,
   ShieldCheck,
   Printer,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { getResumeDownloadUrl } from "@/lib/utils";
 import { getPortfolioTheme } from "./portfolioTheme";
@@ -39,6 +41,19 @@ const TwitterXIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
+function inferTimeZone(location?: string): string | undefined {
+  const loc = (location || "").toLowerCase();
+  if (/dhaka|bangladesh|gazipur/.test(loc)) return "Asia/Dhaka";
+  if (/london|uk|united kingdom/.test(loc)) return "Europe/London";
+  if (/dublin|ireland/.test(loc)) return "Europe/Dublin";
+  if (/sydney|melbourne|australia/.test(loc)) return "Australia/Sydney";
+  if (/san francisco|los angeles|pst|pacific/.test(loc)) return "America/Los_Angeles";
+  if (/new york|est|boston/.test(loc)) return "America/New_York";
+  if (/dubai|uae/.test(loc)) return "Asia/Dubai";
+  if (/singapore/.test(loc)) return "Asia/Singapore";
+  return undefined;
+}
+
 interface PortfolioHero3DProps {
   member: any;
   theme?: string;
@@ -54,25 +69,37 @@ export function PortfolioHero3D({
 }: PortfolioHero3DProps) {
   const [copied, setCopied] = useState(false);
   const [localTime, setLocalTime] = useState("");
+  const [bioExpanded, setBioExpanded] = useState(false);
 
   const tokens = getPortfolioTheme(theme);
 
   useEffect(() => {
+    const tz = inferTimeZone(member.location);
     const updateClock = () => {
       const now = new Date();
-      setLocalTime(
-        now.toLocaleTimeString("en-US", {
-          timeZone: "Asia/Dhaka",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        })
-      );
+      try {
+        setLocalTime(
+          now.toLocaleTimeString("en-US", {
+            ...(tz ? { timeZone: tz } : {}),
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          })
+        );
+      } catch {
+        setLocalTime(
+          now.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          })
+        );
+      }
     };
     updateClock();
     const interval = setInterval(updateClock, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [member.location]);
 
   const handleCopy = () => {
     if (typeof window !== "undefined") {
@@ -112,13 +139,22 @@ export function PortfolioHero3D({
 
   const calendlyUrl = member.contactInfo?.calendlyUrl;
   const hasCover = Boolean(member.coverImage);
+  const hasDistinctBio = Boolean(
+    member.bio && member.tagline && member.bio.trim() !== member.tagline.trim()
+  );
 
-  const telemetryStats = [
-    { label: "Apps shipped", value: "30+" },
-    { label: "REST API latency", value: "−30%" },
-    { label: "Query time", value: "−40%" },
-    { label: "Manual ops", value: "−25%" },
-  ];
+  const customImpactStats = Array.isArray(member.impactStats)
+    ? member.impactStats.filter((s: any) => s?.label && s?.value)
+    : [];
+
+  const fallbackStats = [
+    { label: "Projects", value: String(projectsCount).padStart(2, "0") },
+    { label: "Core Skills", value: String(member.skills?.length || 0).padStart(2, "0") },
+    { label: "Experience", value: String(member.experience?.length || 0).padStart(2, "0") },
+    { label: "Certifications", value: String(member.certifications?.length || 0).padStart(2, "0") },
+  ].filter((stat) => Number(stat.value) > 0);
+
+  const telemetryStats = customImpactStats.length > 0 ? customImpactStats : fallbackStats;
 
   return (
     <section id="overview" className="relative pt-20 pb-8 sm:pt-24 sm:pb-12 md:pt-28 md:pb-16">
@@ -143,11 +179,9 @@ export function PortfolioHero3D({
                 alt={`${member.name} cover photo`}
                 className="w-full h-full object-cover object-center group-hover:scale-[1.015] transition-transform duration-700"
               />
-              {/* Subtle vignette at bottom edge for crisp avatar & text legibility */}
               <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/20 to-black/20 pointer-events-none" />
               <div className="absolute inset-0 tech-grid opacity-15 pointer-events-none" />
 
-              {/* Top-right Verified Pill */}
               <div className="absolute top-3 right-3 sm:top-5 sm:right-5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono text-emerald-300">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>Verified Dossier</span>
@@ -172,7 +206,6 @@ export function PortfolioHero3D({
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 -mt-14 sm:-mt-20 md:-mt-24">
               {/* Left: Circular 3D Portrait + Name & Title */}
               <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 min-w-0">
-                {/* Circular Profile Picture with 3D Tilt & Online Status Ring */}
                 <div className="relative shrink-0 self-start">
                   <TiltCard
                     maxTilt={12}
@@ -228,7 +261,7 @@ export function PortfolioHero3D({
                 <button
                   type="button"
                   onClick={handleResumeDownload}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-black font-mono text-xs font-bold uppercase tracking-wider hover:bg-neutral-200 transition-all btn-shimmer btn-glow whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-black font-mono text-xs font-bold uppercase tracking-wider hover:bg-neutral-200 transition-all btn-shimmer btn-glow whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                   title={member.resumeUrl ? "Download PDF Resume" : "Print ATS Resume"}
                 >
                   <Download className="w-4 h-4 shrink-0" />
@@ -242,7 +275,7 @@ export function PortfolioHero3D({
                       if (onPrintResume) onPrintResume();
                       else window.print();
                     }}
-                    className="inline-flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-white/15 bg-white/[0.04] text-neutral-300 font-mono text-xs hover:text-white hover:border-white/30 transition-all whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-white/15 bg-white/[0.04] text-neutral-300 font-mono text-xs hover:text-white hover:border-white/30 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                     title="Print clean ATS formatted resume"
                   >
                     <Printer className="w-3.5 h-3.5 shrink-0" />
@@ -255,7 +288,7 @@ export function PortfolioHero3D({
                     href={calendlyUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/20 bg-neutral-900/80 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/20 bg-neutral-900/80 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                   >
                     <Calendar className={`w-4 h-4 shrink-0 ${tokens.accentText}`} />
                     <span>Book a Call</span>
@@ -263,7 +296,7 @@ export function PortfolioHero3D({
                 ) : (
                   <a
                     href="#contact"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/20 bg-neutral-900/80 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/20 bg-neutral-900/80 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                   >
                     <Mail className={`w-4 h-4 shrink-0 ${tokens.accentText}`} />
                     <span>Contact</span>
@@ -274,12 +307,40 @@ export function PortfolioHero3D({
 
             {/* 3. Bio, Location Telemetry & Social Links */}
             <div className="mt-6 pt-6 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-7 space-y-4">
-                <p className="text-sm sm:text-base text-neutral-300/95 leading-relaxed font-light max-w-2xl">
+              <div className="lg:col-span-7 space-y-3.5">
+                <p className="text-sm sm:text-base text-neutral-200/95 leading-relaxed font-light max-w-2xl">
                   {member.tagline || member.bio}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-neutral-400 font-mono">
+                {hasDistinctBio && (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setBioExpanded((open) => !open)}
+                      aria-expanded={bioExpanded}
+                      className={`inline-flex items-center gap-1.5 text-xs font-mono ${tokens.accentText} hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded`}
+                    >
+                      <span>{bioExpanded ? "Hide full engineering bio" : "Read full engineering bio"}</span>
+                      {bioExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {bioExpanded && (
+                        <motion.p
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.22 }}
+                          className="text-xs sm:text-sm text-neutral-400 leading-relaxed font-light overflow-hidden max-w-2xl"
+                        >
+                          {member.bio}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-neutral-400 font-mono pt-1">
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin className={`w-3.5 h-3.5 shrink-0 ${tokens.accentText}`} />
                     <span>{member.location || "Global / Remote"}</span>
@@ -290,9 +351,6 @@ export function PortfolioHero3D({
                       <span>{localTime}</span>
                     </span>
                   )}
-                  <span className="text-cyan-200/90">
-                    Open to Forward Deployed &amp; Full-Stack Roles / Contracts
-                  </span>
                 </div>
               </div>
 
@@ -304,7 +362,7 @@ export function PortfolioHero3D({
                       href={member.socialLinks.github}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                       aria-label="GitHub Profile"
                     >
                       <GithubIcon className="w-4 h-4" />
@@ -315,7 +373,7 @@ export function PortfolioHero3D({
                       href={member.socialLinks.linkedin}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                       aria-label="LinkedIn Profile"
                     >
                       <LinkedinIcon className="w-4 h-4" />
@@ -326,7 +384,7 @@ export function PortfolioHero3D({
                       href={member.socialLinks.twitter}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                       aria-label="Twitter/X Profile"
                     >
                       <TwitterXIcon className="w-4 h-4" />
@@ -337,7 +395,7 @@ export function PortfolioHero3D({
                       href={member.socialLinks.website}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                       aria-label="Personal Website"
                     >
                       <ExternalLink className="w-4 h-4" />
@@ -347,7 +405,7 @@ export function PortfolioHero3D({
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="px-3.5 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center gap-2 text-xs font-mono text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                    className="px-3.5 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center gap-2 text-xs font-mono text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                     title="Copy public portfolio link"
                   >
                     {copied ? (
@@ -374,10 +432,14 @@ export function PortfolioHero3D({
 
             {/* 4. Impact Metrics Bar */}
             {telemetryStats.length > 0 && (
-              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                {telemetryStats.map((stat) => (
+              <div
+                className={`mt-6 grid grid-cols-2 ${
+                  telemetryStats.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"
+                } gap-2.5 sm:gap-3`}
+              >
+                {telemetryStats.map((stat: any, idx: number) => (
                   <div
-                    key={stat.label}
+                    key={`${stat.label}-${idx}`}
                     className="px-3.5 py-2.5 rounded-2xl border border-white/10 bg-white/[0.03] flex flex-col justify-between hover:border-white/20 transition-colors"
                   >
                     <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
