@@ -11,6 +11,8 @@ interface Props {
 
 export const revalidate = 30;
 
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://rizmec.com";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const res = await getTeamMemberBySlug(slug);
@@ -31,30 +33,59 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     member.bio ||
     `Professional technical portfolio and verified engineering credentials of ${member.name}.`;
 
-  return {
-    title: {
-      absolute: customTitle,
-    },
-    description,
-    authors: [{ name: member.name }],
-    openGraph: {
-      title: customTitle,
-      description,
-      type: "profile",
-      images: [
+  const pageUrl = `${baseUrl}/p/${member.slug}`;
+  const ogImages = member.coverImage
+    ? [
+        {
+          url: member.coverImage,
+          width: 1280,
+          height: 720,
+          alt: `${member.name} — ${member.title}`,
+        },
+        ...(member.avatar
+          ? [
+              {
+                url: member.avatar,
+                width: 800,
+                height: 800,
+                alt: member.name,
+              },
+            ]
+          : []),
+      ]
+    : [
         {
           url: member.avatar || "/assets/images/placeholder.webp",
           width: 800,
           height: 800,
           alt: member.name,
         },
-      ],
+      ];
+
+  const primarySeoImage =
+    member.coverImage || member.avatar || "/assets/images/placeholder.webp";
+
+  return {
+    title: {
+      absolute: customTitle,
+    },
+    description,
+    authors: [{ name: member.name }],
+    alternates: {
+      canonical: pageUrl,
+    },
+    openGraph: {
+      title: customTitle,
+      description,
+      type: "profile",
+      url: pageUrl,
+      images: ogImages,
     },
     twitter: {
       card: "summary_large_image",
       title: customTitle,
       description,
-      images: [member.avatar || "/assets/images/placeholder.webp"],
+      images: [primarySeoImage],
     },
   };
 }
@@ -72,7 +103,52 @@ export default async function PublicPortfolioPage({ params }: Props) {
   const projectsRes = await getPublishedProjectsForTeamMember(member._id);
   const assignedProjects = projectsRes.success ? projectsRes.data : [];
 
+  const pageUrl = `${baseUrl}/p/${member.slug}`;
+  const seoImages = [member.coverImage, member.avatar].filter(Boolean);
+  const sameAs = [
+    member.socialLinks?.github,
+    member.socialLinks?.linkedin,
+    member.socialLinks?.twitter,
+    member.socialLinks?.website,
+  ].filter(Boolean);
+
+  const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: member.name,
+    jobTitle: member.title,
+    description:
+      member.seo?.customDescription ||
+      member.tagline ||
+      member.bio ||
+      `Professional technical portfolio of ${member.name}.`,
+    url: pageUrl,
+    ...(seoImages.length > 0
+      ? { image: seoImages.length === 1 ? seoImages[0] : seoImages }
+      : {}),
+    ...(member.location
+      ? {
+          homeLocation: {
+            "@type": "Place",
+            name: member.location,
+          },
+        }
+      : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+    ...(Array.isArray(member.technologies) && member.technologies.length > 0
+      ? { knowsAbout: member.technologies.slice(0, 20) }
+      : {}),
+  };
+
   return (
-    <PortfolioPublicView member={member} assignedProjects={assignedProjects} />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+      <PortfolioPublicView member={member} assignedProjects={assignedProjects} />
+    </>
   );
 }

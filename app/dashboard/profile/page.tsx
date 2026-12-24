@@ -578,29 +578,45 @@ export default function MemberProfileDashboardPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono text-neutral-400 uppercase">Profile Photo / Avatar Upload</label>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div className="lg:col-span-4 space-y-1.5">
+                <label className="text-xs font-mono text-neutral-400 uppercase">Profile Photo / Avatar (1:1)</label>
                 <ImageUploader
                   value={form.avatar}
-                  onChange={(url) => setForm({ ...form, avatar: url })}
+                  onChange={(url) => setForm((prev) => ({ ...prev, avatar: url }))}
                   folder="profile-avatars"
                   aspect="square"
                   maxSizeMB={4}
-                  label="Upload Avatar"
+                  label="Upload Portrait"
+                  hint="Square 1:1 (e.g. 800×800)"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono text-neutral-400 uppercase">Location & Timezone</label>
-                <input
-                  type="text"
-                  value={form.location}
-                  onChange={(e) => setForm({ ...form, location: e.target.value })}
-                  placeholder="San Francisco, CA (PST)"
-                  className="w-full px-3.5 py-2.5 bg-neutral-900 border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-cyan-500/50"
+              <div className="lg:col-span-8 space-y-1.5">
+                <label className="text-xs font-mono text-neutral-400 uppercase">
+                  Portfolio Cover Photo (16:9 Banner &amp; SEO Preview)
+                </label>
+                <ImageUploader
+                  value={form.coverImage}
+                  onChange={(url) => setForm((prev) => ({ ...prev, coverImage: url }))}
+                  folder="profile-covers"
+                  aspect="video"
+                  maxSizeMB={8}
+                  label="Upload 16:9 Cover Photo"
+                  hint="Recommended 1920×1080 or 1280×720 (16:9) — shown on /p hero & social SEO cards"
                 />
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-mono text-neutral-400 uppercase">Location &amp; Timezone</label>
+              <input
+                type="text"
+                value={form.location}
+                onChange={(e) => setForm({ ...form, location: e.target.value })}
+                placeholder="San Francisco, CA (PST)"
+                className="w-full px-3.5 py-2.5 bg-neutral-900 border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-cyan-500/50"
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

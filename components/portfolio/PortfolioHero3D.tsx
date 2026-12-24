@@ -94,6 +94,7 @@ export function PortfolioHero3D({
       : "Full-Time Principal Engineer");
 
   const calendlyUrl = member.contactInfo?.calendlyUrl;
+  const hasCover = Boolean(member.coverImage);
 
   const telemetryStats = [
     { label: "Apps shipped", value: "30+" },
@@ -103,8 +104,51 @@ export function PortfolioHero3D({
   ];
 
   return (
-    <section id="overview" className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-24">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+    <section
+      id="overview"
+      className={`relative pb-12 sm:pb-16 md:pb-24 ${
+        hasCover ? "pt-20 sm:pt-24 md:pt-28" : "pt-24 sm:pt-28 md:pt-32"
+      }`}
+    >
+      {/* 16:9 Cover Photo Banner */}
+      {hasCover && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="relative"
+        >
+          <div
+            className={`absolute -inset-2 rounded-3xl bg-gradient-to-r ${tokens.haloGradient} blur-2xl opacity-45 pointer-events-none`}
+          />
+          <TiltCard
+            maxTilt={3}
+            glareOpacity={0.12}
+            glowColor={tokens.glowRgba}
+            hoverLift={false}
+            className="w-full"
+          >
+            <div className="relative aspect-video w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-neutral-900/80 shadow-[0_24px_64px_-15px_rgba(0,0,0,0.85)] group">
+              <img
+                src={member.coverImage}
+                alt={`${member.name} — 16:9 Cover Banner`}
+                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700"
+              />
+              <div className="absolute inset-0 tech-grid opacity-15 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
+              <div className="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-2xl sm:rounded-3xl pointer-events-none" />
+            </div>
+          </TiltCard>
+        </motion.div>
+      )}
+
+      <div
+        className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 ${
+          hasCover
+            ? "-mt-14 sm:-mt-20 lg:-mt-28 px-2 sm:px-6 relative z-20 items-start"
+            : "items-center"
+        }`}
+      >
         {/* 3D Holographic Avatar Stage */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -205,7 +249,7 @@ export function PortfolioHero3D({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
-          className="lg:col-span-7 space-y-6 text-left"
+          className={`lg:col-span-7 space-y-6 text-left ${hasCover ? "lg:pt-32" : ""}`}
         >
           {/* Status & Handle Pill */}
           <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] backdrop-blur-md font-mono text-[11px] sm:text-xs text-neutral-300 max-w-full">

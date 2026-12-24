@@ -174,6 +174,7 @@ export async function getMyProfile() {
           tagline: "Systems & Distributed Engineering",
           bio: "",
           avatar: "/assets/images/placeholder.webp",
+          coverImage: "",
           location: "",
           skills: [],
           technologies: [],

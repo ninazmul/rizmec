@@ -38,6 +38,14 @@ export default function ImageUploader({
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<UploadedFile | null>(value ? { url: value, name: "Current" } : null);
 
+  React.useEffect(() => {
+    setPreview((prev) => {
+      if (!value) return null;
+      if (prev?.url === value) return prev;
+      return { url: value, name: "Current" };
+    });
+  }, [value]);
+
   const { startUpload } = useUploadThing("mediaUploader", {
     onClientUploadComplete: (res) => {
       if (res && res[0]) {
