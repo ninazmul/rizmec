@@ -10,7 +10,6 @@ import {
   Mail,
   Check,
   ExternalLink,
-  Sparkles,
   ShieldCheck,
   Printer,
 } from "lucide-react";
@@ -83,6 +82,24 @@ export function PortfolioHero3D({
     }
   };
 
+  const handleResumeDownload = () => {
+    const downloadUrl = getResumeDownloadUrl(member.resumeUrl);
+    if (downloadUrl) {
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.download = `${(member.name || "Resume").replace(/\s+/g, "_")}_Resume.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else if (onPrintResume) {
+      onPrintResume();
+    } else {
+      window.print();
+    }
+  };
+
   const availabilityLabel =
     member.availability?.label ||
     (member.availability?.status === "open_to_work"
@@ -104,311 +121,277 @@ export function PortfolioHero3D({
   ];
 
   return (
-    <section
-      id="overview"
-      className={`relative pb-12 sm:pb-16 md:pb-24 ${
-        hasCover ? "pt-20 sm:pt-24 md:pt-28" : "pt-24 sm:pt-28 md:pt-32"
-      }`}
-    >
-      {/* 16:9 Cover Photo Banner */}
-      {hasCover && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          className="relative"
-        >
-          <div
-            className={`absolute -inset-2 rounded-3xl bg-gradient-to-r ${tokens.haloGradient} blur-2xl opacity-45 pointer-events-none`}
-          />
-          <TiltCard
-            maxTilt={3}
-            glareOpacity={0.12}
-            glowColor={tokens.glowRgba}
-            hoverLift={false}
-            className="w-full"
-          >
-            <div className="relative aspect-video w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-neutral-900/80 shadow-[0_24px_64px_-15px_rgba(0,0,0,0.85)] group">
+    <section id="overview" className="relative pt-20 pb-8 sm:pt-24 sm:pb-12 md:pt-28 md:pb-16">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="relative"
+      >
+        {/* Outer Ambient Spatial Halo */}
+        <div
+          className={`absolute -inset-2 sm:-inset-3 rounded-[2rem] bg-gradient-to-r ${tokens.haloGradient} blur-2xl opacity-45 pointer-events-none`}
+        />
+
+        {/* Unified Facebook / LinkedIn Style Profile Card */}
+        <div className="relative rounded-2xl sm:rounded-3xl border border-white/15 bg-neutral-950/80 backdrop-blur-2xl shadow-[0_24px_80px_-20px_rgba(0,0,0,0.9)] overflow-hidden">
+          {/* 1. Top Cover Photo Banner */}
+          {hasCover ? (
+            <div className="relative aspect-video w-full bg-neutral-900 overflow-hidden group">
               <img
                 src={member.coverImage}
-                alt={`${member.name} — 16:9 Cover Banner`}
-                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700"
+                alt={`${member.name} cover photo`}
+                className="w-full h-full object-cover object-center group-hover:scale-[1.015] transition-transform duration-700"
               />
+              {/* Subtle vignette at bottom edge for crisp avatar & text legibility */}
+              <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/20 to-black/20 pointer-events-none" />
               <div className="absolute inset-0 tech-grid opacity-15 pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
-              <div className="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-2xl sm:rounded-3xl pointer-events-none" />
+
+              {/* Top-right Verified Pill */}
+              <div className="absolute top-3 right-3 sm:top-5 sm:right-5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono text-emerald-300">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>Verified Dossier</span>
+              </div>
             </div>
-          </TiltCard>
-        </motion.div>
-      )}
-
-      <div
-        className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 ${
-          hasCover
-            ? "-mt-14 sm:-mt-20 lg:-mt-28 px-2 sm:px-6 relative z-20 items-start"
-            : "items-center"
-        }`}
-      >
-        {/* 3D Holographic Avatar Stage */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
-          className="lg:col-span-5 flex justify-center lg:justify-start"
-        >
-          <div className="w-full max-w-[340px] sm:max-w-sm relative perspective-2000">
-            {/* Animated Spatial Halo */}
-            <div
-              className={`absolute -inset-3 rounded-3xl bg-gradient-to-r ${tokens.haloGradient} blur-2xl opacity-70 pointer-events-none`}
-            />
-
-            {/* Floating Top Badge (inset cleanly on small viewports to prevent overflow) */}
-            <motion.div
-              animate={{ y: [0, -5, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -top-3 right-2 sm:-right-3 z-40 px-3 py-1.5 rounded-xl border border-white/25 bg-neutral-950/95 backdrop-blur-md shadow-2xl flex items-center gap-2 pointer-events-none border-glow w-fit"
-            >
-              <Sparkles
-                className="w-3.5 h-3.5 text-amber-300 animate-spin"
-                style={{ animationDuration: "8s" }}
+          ) : (
+            <div className="relative h-32 sm:h-44 md:h-52 w-full bg-neutral-900/90 overflow-hidden">
+              <div
+                className={`absolute inset-0 bg-gradient-to-br ${tokens.haloGradient} opacity-60`}
               />
-              <span className="text-[10px] font-bold text-white uppercase tracking-wider font-mono">
-                {member.title ? member.title.split(" ")[0] : "Architect"} Dossier
-              </span>
-            </motion.div>
+              <div className="absolute inset-0 tech-grid opacity-30" />
+              <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/30 to-transparent" />
+              <div className="absolute top-4 right-4 sm:top-5 sm:right-5 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono text-emerald-300">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>Verified Dossier</span>
+              </div>
+            </div>
+          )}
 
-            {/* Floating Bottom Badge */}
-            <motion.div
-              animate={{ y: [0, 5, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-              className="absolute -bottom-3 left-2 sm:-left-3 z-40 px-3 py-1.5 rounded-xl border border-emerald-500/35 bg-neutral-950/95 backdrop-blur-md shadow-xl flex items-center gap-1.5 pointer-events-none"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-[10px] font-mono font-semibold text-emerald-300 tracking-wider uppercase">
-                Verified Credentials
-              </span>
-            </motion.div>
-
-            <TiltCard
-              maxTilt={11}
-              glareOpacity={0.26}
-              glowColor={tokens.glowRgba}
-              className="w-full"
-            >
-              <div className="relative p-3 sm:p-3.5 rounded-3xl bg-neutral-900/75 border border-white/15 backdrop-blur-2xl shadow-[0_24px_64px_-15px_rgba(0,0,0,0.85)] overflow-hidden group">
-                {/* Ambient Corner Orbs */}
-                <div className="absolute -top-20 -right-20 w-48 h-48 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/25 transition-colors duration-500" />
-                <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/25 transition-colors duration-500" />
-
-                {/* 3D Framed Portrait Viewport */}
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-neutral-950 border border-white/15 shadow-inner translate-z-10">
-                  <img
-                    src={member.avatar || "/assets/images/placeholder.webp"}
-                    alt={member.name}
-                    className="w-full h-full object-cover md:grayscale md:contrast-125 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
-                  />
-
-                  {/* Subtle HUD Grid & Gradient Overlay */}
-                  <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/15 to-transparent opacity-75" />
-
-                  {/* Availability Pill inside Frame */}
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-2 rounded-xl bg-black/80 backdrop-blur-md border border-white/10 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="relative flex h-2.5 w-2.5 shrink-0">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                      </span>
-                      <span className="text-[11px] font-mono font-medium text-emerald-300 truncate">
-                        {availabilityLabel}
-                      </span>
+          {/* 2. Profile Identity & Action Bar (Overlapping Cover Seam) */}
+          <div className="px-4 sm:px-8 lg:px-10 pb-6 sm:pb-8 relative z-20">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 -mt-14 sm:-mt-20 md:-mt-24">
+              {/* Left: Circular 3D Portrait + Name & Title */}
+              <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 min-w-0">
+                {/* Circular Profile Picture with 3D Tilt & Online Status Ring */}
+                <div className="relative shrink-0 self-start">
+                  <TiltCard
+                    maxTilt={12}
+                    glareOpacity={0.25}
+                    glowColor={tokens.glowRgba}
+                    className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44"
+                  >
+                    <div className="w-full h-full rounded-full p-1 sm:p-1.5 bg-neutral-950 ring-2 ring-white/25 shadow-[0_16px_40px_rgba(0,0,0,0.85)] overflow-hidden group">
+                      <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 relative">
+                        <img
+                          src={member.avatar || "/assets/images/placeholder.webp"}
+                          alt={member.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </div>
                     </div>
-                  </div>
+                  </TiltCard>
+
+                  {/* Live Emerald Status Dot */}
+                  <span
+                    title={availabilityLabel}
+                    className="absolute bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-neutral-950 ring-2 ring-neutral-950"
+                  >
+                    <span className="animate-ping absolute inline-flex h-3.5 w-3.5 rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-3.5 w-3.5 sm:h-4 sm:w-4 bg-emerald-500" />
+                  </span>
                 </div>
 
-                {/* Telemetry Sub-Bar */}
-                <div className="pt-3.5 pb-1 px-1.5 flex items-center justify-between gap-2 text-xs text-neutral-400 font-mono">
-                  <span className="flex items-center gap-1.5 min-w-0 truncate">
+                {/* Name, Handle & Role */}
+                <div className="space-y-1.5 sm:pb-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-white/15 bg-white/[0.06] font-mono text-[11px] text-neutral-200">
+                      <span className={`w-1.5 h-1.5 rounded-full ${tokens.accentDot} animate-pulse`} />
+                      <span>/p/{member.slug}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 font-mono text-[11px] text-emerald-300">
+                      {availabilityLabel}
+                    </span>
+                  </div>
+
+                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-chrome leading-[1.08] break-words">
+                    {member.name}
+                  </h1>
+                  <p className={`text-base sm:text-lg lg:text-xl font-medium ${tokens.accentTextSoft}`}>
+                    {member.title}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right: Primary Profile Action Buttons */}
+              <div className="flex flex-col sm:flex-row lg:flex-nowrap items-stretch sm:items-center gap-2.5 shrink-0 lg:pb-1">
+                <button
+                  type="button"
+                  onClick={handleResumeDownload}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-black font-mono text-xs font-bold uppercase tracking-wider hover:bg-neutral-200 transition-all btn-shimmer btn-glow whitespace-nowrap"
+                  title={member.resumeUrl ? "Download PDF Resume" : "Print ATS Resume"}
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span>Resume / CV</span>
+                </button>
+
+                {member.resumeUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onPrintResume) onPrintResume();
+                      else window.print();
+                    }}
+                    className="inline-flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-white/15 bg-white/[0.04] text-neutral-300 font-mono text-xs hover:text-white hover:border-white/30 transition-all whitespace-nowrap"
+                    title="Print clean ATS formatted resume"
+                  >
+                    <Printer className="w-3.5 h-3.5 shrink-0" />
+                    <span>ATS</span>
+                  </button>
+                )}
+
+                {calendlyUrl ? (
+                  <a
+                    href={calendlyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/20 bg-neutral-900/80 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline whitespace-nowrap"
+                  >
+                    <Calendar className={`w-4 h-4 shrink-0 ${tokens.accentText}`} />
+                    <span>Book a Call</span>
+                  </a>
+                ) : (
+                  <a
+                    href="#contact"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/20 bg-neutral-900/80 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline whitespace-nowrap"
+                  >
+                    <Mail className={`w-4 h-4 shrink-0 ${tokens.accentText}`} />
+                    <span>Contact</span>
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {/* 3. Bio, Location Telemetry & Social Links */}
+            <div className="mt-6 pt-6 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-7 space-y-4">
+                <p className="text-sm sm:text-base text-neutral-300/95 leading-relaxed font-light max-w-2xl">
+                  {member.tagline || member.bio}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-neutral-400 font-mono">
+                  <span className="inline-flex items-center gap-1.5">
                     <MapPin className={`w-3.5 h-3.5 shrink-0 ${tokens.accentText}`} />
-                    <span className="truncate">{member.location || "Global / Remote"}</span>
+                    <span>{member.location || "Global / Remote"}</span>
                   </span>
                   {localTime && (
-                    <span className="flex items-center gap-1.5 text-[11px] text-neutral-400 shrink-0 tabular-nums">
-                      <Clock className="w-3 h-3 text-neutral-500" />
+                    <span className="inline-flex items-center gap-1.5 tabular-nums">
+                      <Clock className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
                       <span>{localTime}</span>
                     </span>
                   )}
+                  <span className="text-cyan-200/90">
+                    Open to Forward Deployed &amp; Full-Stack Roles / Contracts
+                  </span>
                 </div>
               </div>
-            </TiltCard>
-          </div>
-        </motion.div>
 
-        {/* Hero Narrative & Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
-          className={`lg:col-span-7 space-y-6 text-left ${hasCover ? "lg:pt-32" : ""}`}
-        >
-          {/* Status & Handle Pill */}
-          <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] backdrop-blur-md font-mono text-[11px] sm:text-xs text-neutral-300 max-w-full">
-            <span className={`w-2 h-2 rounded-full ${tokens.accentDot} animate-pulse shrink-0`} />
-            <span className="font-semibold text-white">/p/{member.slug}</span>
-            <span className="text-neutral-600 hidden sm:inline">|</span>
-            <span className="text-cyan-100 hidden sm:inline">Open to Forward Deployed &amp; Full-Stack Roles / Contracts</span>
-          </div>
+              {/* Right Column: Social Profiles & Quick Share */}
+              <div className="lg:col-span-5 flex flex-col lg:items-end justify-between gap-3.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {member.socialLinks?.github && (
+                    <a
+                      href={member.socialLinks.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                      aria-label="GitHub Profile"
+                    >
+                      <GithubIcon className="w-4 h-4" />
+                    </a>
+                  )}
+                  {member.socialLinks?.linkedin && (
+                    <a
+                      href={member.socialLinks.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                      aria-label="LinkedIn Profile"
+                    >
+                      <LinkedinIcon className="w-4 h-4" />
+                    </a>
+                  )}
+                  {member.socialLinks?.twitter && (
+                    <a
+                      href={member.socialLinks.twitter}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                      aria-label="Twitter/X Profile"
+                    >
+                      <TwitterXIcon className="w-4 h-4" />
+                    </a>
+                  )}
+                  {member.socialLinks?.website && (
+                    <a
+                      href={member.socialLinks.website}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                      aria-label="Personal Website"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
 
-          <div className="space-y-3">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-chrome leading-[1.05]">
-              {member.name}
-            </h1>
-            <p className={`text-lg sm:text-2xl font-medium ${tokens.accentTextSoft}`}>
-              {member.title}
-            </p>
-          </div>
-
-          <p className="text-sm sm:text-base text-neutral-300/90 leading-relaxed font-light max-w-2xl">
-            {member.tagline || member.bio}
-          </p>
-
-          {/* Verified Portfolio Telemetry Strip */}
-          {telemetryStats.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
-              {telemetryStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="px-3.5 py-2.5 rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md flex flex-col justify-between"
-                >
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
-                    {stat.label}
-                  </span>
-                  <span className="text-lg sm:text-xl font-black font-mono text-white mt-0.5 tabular-nums">
-                    {stat.value}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="px-3.5 h-10 rounded-xl border border-white/10 bg-white/[0.04] flex items-center gap-2 text-xs font-mono text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
+                    title="Copy public portfolio link"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-emerald-400 font-bold">Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Share</span>
+                      </>
+                    )}
+                  </button>
                 </div>
-              ))}
+
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                  <span>{member.skills?.length || 0} verified skills</span>
+                  <span>{projectsCount} project records</span>
+                  <span>{member.experience?.length || 0} roles</span>
+                </div>
+              </div>
             </div>
-          )}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-mono uppercase tracking-wider text-slate-400">
-            <span>{member.skills?.length || 0} verified skills</span><span>{projectsCount} project records</span><span>{member.experience?.length || 0} roles</span>
+
+            {/* 4. Impact Metrics Bar */}
+            {telemetryStats.length > 0 && (
+              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                {telemetryStats.map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="px-3.5 py-2.5 rounded-2xl border border-white/10 bg-white/[0.03] flex flex-col justify-between hover:border-white/20 transition-colors"
+                  >
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                      {stat.label}
+                    </span>
+                    <span className="text-lg sm:text-xl font-black font-mono text-white mt-0.5 tabular-nums">
+                      {stat.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-
-          {/* Social Profiles & Quick Share */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
-            {member.socialLinks?.github && (
-              <a
-                href={member.socialLinks.github}
-                target="_blank"
-                rel="noreferrer"
-                className="w-11 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
-                aria-label="GitHub Profile"
-              >
-                <GithubIcon className="w-4 h-4" />
-              </a>
-            )}
-            {member.socialLinks?.linkedin && (
-              <a
-                href={member.socialLinks.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="w-11 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
-                aria-label="LinkedIn Profile"
-              >
-                <LinkedinIcon className="w-4 h-4" />
-              </a>
-            )}
-            {member.socialLinks?.twitter && (
-              <a
-                href={member.socialLinks.twitter}
-                target="_blank"
-                rel="noreferrer"
-                className="w-11 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
-                aria-label="Twitter/X Profile"
-              >
-                <TwitterXIcon className="w-4 h-4" />
-              </a>
-            )}
-            {member.socialLinks?.website && (
-              <a
-                href={member.socialLinks.website}
-                target="_blank"
-                rel="noreferrer"
-                className="w-11 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
-                aria-label="Personal Website"
-              >
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            )}
-
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="px-4 h-11 rounded-xl border border-white/10 bg-white/[0.04] flex items-center gap-2 text-xs font-mono text-neutral-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08] transition-all"
-              title="Copy public portfolio link"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-400 font-bold">Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>Share Link</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Primary Action CTAs (Full width on small mobile for effortless touch) */}
-          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                const downloadUrl = getResumeDownloadUrl(member.resumeUrl);
-                if (downloadUrl) {
-                  const link = document.createElement("a");
-                  link.href = downloadUrl;
-                  link.target = "_blank";
-                  link.rel = "noopener noreferrer";
-                  link.download = `${(member.name || "Resume").replace(/\s+/g, "_")}_Resume.pdf`;
-                  document.body.appendChild(link);
-                  link.click();
-                  document.body.removeChild(link);
-                } else if (onPrintResume) {
-                  onPrintResume();
-                } else {
-                  window.print();
-                }
-              }}
-              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-white text-black font-mono text-xs font-bold uppercase tracking-wider hover:bg-neutral-200 transition-all btn-shimmer btn-glow"
-              title={member.resumeUrl ? "Download PDF Resume" : "Print ATS Resume"}
-            >
-              <Download className="w-4 h-4" />
-              <span>Download Resume / CV</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => { if (onPrintResume) onPrintResume(); else window.print(); }}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-white/15 bg-white/[0.04] text-neutral-300 font-mono text-xs hover:text-white hover:border-white/30 transition-all"
-              title="Print clean ATS formatted resume"
-            >
-              <Printer className="w-3.5 h-3.5" /><span>ATS Print</span>
-            </button>
-
-            <a
-              href="#contact"
-              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/20 bg-neutral-900/70 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-white/40 hover:bg-white/[0.08] transition-all btn-glow-outline"
-            >
-              <Mail className={`w-4 h-4 ${tokens.accentText}`} />
-              <span>Contact Direct</span>
-            </a>
-            {calendlyUrl && <a href={calendlyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-white/15 bg-white/[0.03] text-neutral-300 font-mono text-xs hover:text-white hover:border-white/30 transition-all"><Calendar className={`w-3.5 h-3.5 ${tokens.accentText}`} /><span>Book a Call</span></a>}
-          </div>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
     </section>
   );
 }
