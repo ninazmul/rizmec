@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/database";
 import Lead, { ILead } from "@/lib/database/models/lead.model";
 import { requirePermission } from "@/lib/auth/rbac";
 import { revalidatePath } from "next/cache";
+import { getRecipientName } from "@/lib/utils";
 import nodemailer from "nodemailer";
 
 export async function getLeads(params?: {
@@ -257,7 +258,7 @@ export async function sendBulkLeadEmail(
       const batch = leads.slice(i, i + batchSize);
       await Promise.all(
         batch.map(async (lead) => {
-          const name = String(lead.name || "");
+          const name = getRecipientName(lead.name, lead.company);
           const company = String(lead.company || "Partner");
           const personalizedSubject = cleanSubject
             .replaceAll("{{name}}", name)

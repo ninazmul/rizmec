@@ -8,6 +8,7 @@ import EmailTemplate from "@/lib/database/models/emailTemplate.model";
 import Lead from "@/lib/database/models/lead.model";
 import { requirePermission } from "@/lib/auth/rbac";
 import { revalidatePath } from "next/cache";
+import { getRecipientName } from "@/lib/utils";
 import nodemailer from "nodemailer";
 
 export async function getMailCampaigns() {
@@ -104,13 +105,14 @@ export async function sendMailCampaign(campaignId: string) {
         await Promise.all(
           batch.map(async (lead: any) => {
             try {
+              const name = getRecipientName(lead.name, lead.company);
               const personalizedHtml = `
                 <div style="font-family: sans-serif; background: #09090b; color: #f4f4f5; padding: 30px; border-radius: 8px;">
                   <div style="font-family: monospace; font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #ffffff;">
                     RIZMEC
                   </div>
                   <div style="line-height: 1.6; color: #e4e4e7;">
-                    ${campaign.contentHtml.replace(/\{\{name\}\}/g, lead.name).replace(/\{\{company\}\}/g, lead.company || "Partner")}
+                    ${campaign.contentHtml.replace(/\{\{name\}\}/g, name).replace(/\{\{company\}\}/g, lead.company || "Partner")}
                   </div>
                   <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: #71717a;">
                     You are receiving this message because you interacted with RIZMEC Engineering.<br/>

@@ -54,6 +54,15 @@ export function generateSlug(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+export function getRecipientName(
+  name?: string | null,
+  company?: string | null,
+): string {
+  const cleanName = name?.trim();
+  if (cleanName && cleanName.toLowerCase() !== "owner") return cleanName;
+  return company?.trim() || "there";
+}
+
 // ===== URL query helpers =====
 export function formUrlQuery({ params, key, value }: UrlQueryParams) {
   const currentUrl = qs.parse(params);

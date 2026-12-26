@@ -5,6 +5,7 @@ import ContactMessage from "@/lib/database/models/contactMessage.model";
 import Lead from "@/lib/database/models/lead.model";
 import { requirePermission } from "@/lib/auth/rbac";
 import { revalidatePath } from "next/cache";
+import { getRecipientName } from "@/lib/utils";
 import nodemailer from "nodemailer";
 import { auth, currentUser } from "@clerk/nextjs/server";
 
@@ -317,7 +318,7 @@ export async function sendBulkContactMessageEmail(
       const batch = messages.slice(i, i + batchSize);
       await Promise.all(
         batch.map(async (message) => {
-          const name = String(message.name || "");
+          const name = getRecipientName(message.name, message.company);
           const company = String(message.company || "");
           const personalizedSubject = cleanSubject
             .replaceAll("{{name}}", name)

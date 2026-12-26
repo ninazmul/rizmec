@@ -11,6 +11,7 @@ import AiOutreach from "@/lib/database/models/aiOutreach.model";
 import AiChatMessage from "@/lib/database/models/aiChatMessage.model";
 import { requirePermission } from "@/lib/auth/rbac";
 import { revalidatePath } from "next/cache";
+import { getRecipientName } from "@/lib/utils";
 import nodemailer from "nodemailer";
 import {
   geminiGenerate,
@@ -621,6 +622,7 @@ export async function draftOutreachForLeads(
     const model = getGeminiModel();
 
     const draftOne = async (lead: any) => {
+      const recipientName = getRecipientName(lead.name, lead.company);
       const systemInstruction = `You are ${company.companyName}'s senior outbound account executive. You write short, personalised, non-spammy cold emails that sound human and specific. No fluff, no hype, no emojis. Always return strict JSON.`;
 
       const prompt = `Write a cold outreach email.
@@ -630,7 +632,7 @@ Our services: ${company.services.map((s) => s.title).join(", ") || "custom softw
 Signature/contact email: ${company.contactEmail}
 
 Recipient:
-- Name: ${lead.name}
+- Name: ${recipientName}
 - Company: ${lead.company || "—"}
 - Country: ${lead.country || "—"}
 - Stated interest: ${lead.serviceInterest || "—"}
@@ -668,6 +670,7 @@ Return ONLY JSON: { "subject": string, "body": string }`;
       return {
         ok: true as const,
         lead,
+        recipientName,
         subject: parsed.subject.trim(),
         body: parsed.body.trim(),
       };
@@ -687,7 +690,7 @@ Return ONLY JSON: { "subject": string, "body": string }`;
       if (!r.ok) continue;
       const doc = await AiOutreach.create({
         leadId: r.lead._id,
-        leadName: r.lead.name,
+        leadName: r.recipientName,
         company: r.lead.company || "",
         to: r.lead.email,
         subject: r.subject,
