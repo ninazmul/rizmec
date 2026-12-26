@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Users2,
   Upload,
+  Download,
   Plus,
   Search,
   Filter,
@@ -204,6 +205,54 @@ export default function LeadsCrmPage() {
     reader.readAsText(file);
   };
 
+  const handleDownloadTemplate = () => {
+    const headers = [
+      "name",
+      "email",
+      "company",
+      "phone",
+      "service",
+      "budget",
+      "priority",
+    ];
+    const rows = [
+      [
+        "Jane Cooper",
+        "jane.cooper@acme.com",
+        "Acme Corp",
+        "+1 555 0100",
+        "Custom Web Application",
+        "$25k - $50k",
+        "high",
+      ],
+      [
+        "Marcus Lee",
+        "marcus.lee@globex.io",
+        "Globex",
+        "+44 20 7946 0958",
+        "Workflow Automation",
+        "$10k - $25k",
+        "medium",
+      ],
+    ];
+    const escape = (value: string) =>
+      /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escape).join(","))
+      .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "rizmec-leads-template.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success("Lead template downloaded.");
+  };
+
   const executeBulkImport = async () => {
     if (importPreview.length === 0) return;
     setImporting(true);
@@ -252,6 +301,13 @@ export default function LeadsCrmPage() {
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Bulk CSV Import</span>
+          </button>
+          <button
+            onClick={handleDownloadTemplate}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/20 text-neutral-300 hover:text-white uppercase tracking-wider hover:bg-white/5 transition-all"
+          >
+            <Download className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Download Template</span>
           </button>
           <button
             onClick={openCreate}
@@ -758,7 +814,7 @@ export default function LeadsCrmPage() {
                   <div className="text-xs font-mono text-neutral-300">
                     Upload a CSV file containing columns: <br />
                     <span className="text-white font-bold">
-                      name, email, company, phone, service, budget
+                      name, email, company, phone, service, budget, priority
                     </span>
                   </div>
                   <input
@@ -767,6 +823,14 @@ export default function LeadsCrmPage() {
                     onChange={handleFileChange}
                     className="text-xs font-mono text-neutral-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-white file:text-black hover:file:bg-neutral-200"
                   />
+                  <button
+                    type="button"
+                    onClick={handleDownloadTemplate}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 text-neutral-300 hover:text-white hover:bg-white/5 transition-all font-mono text-[11px] uppercase tracking-wider"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Download CSV Template</span>
+                  </button>
                 </div>
 
                 {importPreview.length > 0 && (
