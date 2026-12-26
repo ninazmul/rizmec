@@ -32,6 +32,7 @@ import {
   deleteLead,
   importLeadsBatch,
   sendBulkLeadEmail,
+  updateBulkLeadStatus,
 } from "@/lib/actions/lead.actions";
 import toast from "react-hot-toast";
 
@@ -54,6 +55,8 @@ export default function LeadsCrmPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedLeadIds, setSelectedLeadIds] = useState<Set<string>>(new Set());
+  const [bulkStatus, setBulkStatus] = useState("contacted");
+  const [updatingBulkStatus, setUpdatingBulkStatus] = useState(false);
   const [isBulkEmailOpen, setIsBulkEmailOpen] = useState(false);
   const [bulkEmailSubject, setBulkEmailSubject] = useState("");
   const [bulkEmailBody, setBulkEmailBody] = useState("");
@@ -131,6 +134,43 @@ export default function LeadsCrmPage() {
       }
     }
     setSelectedLeadIds(nextSelection);
+  };
+
+  const handleBulkStatusChange = async () => {
+    const selectedIds = [...selectedLeadIds];
+    if (selectedIds.length === 0 || selectedIds.length > 50) {
+      toast.error("Select between 1 and 50 leads to update.");
+      return;
+    }
+    if (
+      !confirm(
+        `Change the status of ${selectedIds.length} selected lead${selectedIds.length === 1 ? "" : "s"} to ${bulkStatus.replace("_", " ")}?`,
+      )
+    ) {
+      return;
+    }
+
+    setUpdatingBulkStatus(true);
+    try {
+      const result = await updateBulkLeadStatus(selectedIds, bulkStatus);
+      if (!result.success) {
+        toast.error(result.error || "Failed to update lead statuses.");
+        return;
+      }
+
+      setSelectedLeadIds(new Set());
+      const updatedCount = result.updatedCount ?? 0;
+      const skippedCount = result.skippedCount ?? 0;
+      toast.success(`Updated ${updatedCount} lead status(es).`);
+      if (skippedCount > 0) {
+        toast.error(`${skippedCount} selected lead(s) were not found.`);
+      }
+      await fetchLeads();
+    } catch (error: any) {
+      toast.error(error.message || "Unexpected error while updating statuses.");
+    } finally {
+      setUpdatingBulkStatus(false);
+    }
   };
 
   const handleSendBulkEmail = async (e: React.FormEvent) => {
@@ -444,20 +484,45 @@ export default function LeadsCrmPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
           <span className="text-xs font-mono text-neutral-300">
             {selectedLeadIds.size} lead{selectedLeadIds.size === 1 ? "" : "s"} selected
-            <span className="text-neutral-500"> (up to 50 per email)</span>
+            <span className="text-neutral-500"> (up to 50 at a time)</span>
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setSelectedLeadIds(new Set())}
+              disabled={updatingBulkStatus || sendingBulkEmail}
               className="px-3 py-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white text-xs font-mono uppercase"
             >
               Clear Selection
             </button>
+            <select
+              aria-label="New status for selected leads"
+              value={bulkStatus}
+              onChange={(e) => setBulkStatus(e.target.value)}
+              disabled={updatingBulkStatus || sendingBulkEmail}
+              className="px-3 py-2 bg-neutral-900 border border-white/10 rounded-lg text-white text-xs font-mono uppercase disabled:opacity-50"
+            >
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="qualified">Qualified</option>
+              <option value="proposal">Proposal</option>
+              <option value="negotiation">Negotiation</option>
+              <option value="won">Won</option>
+              <option value="lost">Lost</option>
+            </select>
+            <button
+              type="button"
+              onClick={handleBulkStatusChange}
+              disabled={updatingBulkStatus || sendingBulkEmail}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/30 text-emerald-300 font-semibold uppercase tracking-wider hover:bg-emerald-500/10 disabled:opacity-50 text-xs font-mono"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {updatingBulkStatus ? "Updating..." : "Apply Status"}
+            </button>
             <button
               type="button"
               onClick={() => setIsBulkEmailOpen(true)}
-              disabled={selectedLeadIds.size > 50}
+              disabled={selectedLeadIds.size > 50 || updatingBulkStatus || sendingBulkEmail}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black font-semibold uppercase tracking-wider hover:bg-neutral-200 disabled:opacity-50 text-xs font-mono"
             >
               <Mail className="w-3.5 h-3.5" />
@@ -479,6 +544,7 @@ export default function LeadsCrmPage() {
                     aria-label="Select all visible leads"
                     checked={allVisibleSelected}
                     onChange={toggleVisibleLeadSelection}
+                    disabled={updatingBulkStatus || sendingBulkEmail}
                     className="accent-emerald-400"
                   />
                 </th>
@@ -549,6 +615,7 @@ export default function LeadsCrmPage() {
                             onChange={() =>
                               toggleLeadSelection(String(lead._id))
                             }
+                            disabled={updatingBulkStatus || sendingBulkEmail}
                             className="accent-emerald-400"
                           />
                         </td>

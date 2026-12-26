@@ -108,6 +108,64 @@ export async function deleteLead(id: string) {
   }
 }
 
+export async function updateBulkLeadStatus(leadIds: string[], status: string) {
+  try {
+    const access = await requirePermission("leads", "update");
+    await connectToDatabase();
+
+    if (
+      !Array.isArray(leadIds) ||
+      leadIds.length === 0 ||
+      leadIds.length > 50 ||
+      leadIds.some((id) => typeof id !== "string")
+    ) {
+      return { success: false, error: "Select between 1 and 50 leads to update." };
+    }
+
+    const validStatuses = [
+      "new",
+      "contacted",
+      "qualified",
+      "proposal",
+      "negotiation",
+      "won",
+      "lost",
+    ];
+    if (!validStatuses.includes(status)) {
+      return { success: false, error: "Select a valid lead status." };
+    }
+
+    const uniqueLeadIds = [...new Set(leadIds)];
+    if (uniqueLeadIds.some((id) => !/^[a-f\d]{24}$/i.test(id))) {
+      return { success: false, error: "One or more selected leads are invalid." };
+    }
+
+    const result = await Lead.updateMany(
+      { _id: { $in: uniqueLeadIds } },
+      {
+        $set: { status },
+        $push: {
+          timeline: {
+            date: new Date(),
+            note: `Status changed to ${status} via bulk action.`,
+            author: access.name || "Admin",
+          },
+        },
+      },
+    );
+
+    revalidatePath("/dashboard/leads");
+    return {
+      success: true,
+      updatedCount: result.modifiedCount,
+      skippedCount: uniqueLeadIds.length - result.matchedCount,
+    };
+  } catch (error: any) {
+    console.error("Error updating bulk lead status:", error);
+    return { success: false, error: error.message };
+  }
+}
+
 export async function sendBulkLeadEmail(
   leadIds: string[],
   subject: string,
