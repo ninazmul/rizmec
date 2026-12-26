@@ -31,6 +31,7 @@ import {
   updateLead,
   deleteLead,
   importLeadsBatch,
+  sendBulkLeadEmail,
 } from "@/lib/actions/lead.actions";
 import toast from "react-hot-toast";
 
@@ -52,6 +53,11 @@ export default function LeadsCrmPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [selectedLeadIds, setSelectedLeadIds] = useState<Set<string>>(new Set());
+  const [isBulkEmailOpen, setIsBulkEmailOpen] = useState(false);
+  const [bulkEmailSubject, setBulkEmailSubject] = useState("");
+  const [bulkEmailBody, setBulkEmailBody] = useState("");
+  const [sendingBulkEmail, setSendingBulkEmail] = useState(false);
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -93,6 +99,89 @@ export default function LeadsCrmPage() {
   useEffect(() => {
     fetchLeads();
   }, [search, statusFilter]);
+
+  const visibleLeadIds = leads.map((lead) => String(lead._id));
+  const allVisibleSelected =
+    visibleLeadIds.length > 0 &&
+    visibleLeadIds.every((id) => selectedLeadIds.has(id));
+
+  const toggleLeadSelection = (id: string) => {
+    const nextSelection = new Set(selectedLeadIds);
+    if (nextSelection.has(id)) {
+      nextSelection.delete(id);
+    } else if (nextSelection.size < 50) {
+      nextSelection.add(id);
+    } else {
+      toast.error("You can email up to 50 leads at a time.");
+      return;
+    }
+    setSelectedLeadIds(nextSelection);
+  };
+
+  const toggleVisibleLeadSelection = () => {
+    const nextSelection = new Set(selectedLeadIds);
+    if (allVisibleSelected) {
+      visibleLeadIds.forEach((id) => nextSelection.delete(id));
+    } else {
+      const toAdd = visibleLeadIds.filter((id) => !nextSelection.has(id));
+      const availableSlots = 50 - nextSelection.size;
+      toAdd.slice(0, availableSlots).forEach((id) => nextSelection.add(id));
+      if (toAdd.length > availableSlots) {
+        toast.error("You can email up to 50 leads at a time.");
+      }
+    }
+    setSelectedLeadIds(nextSelection);
+  };
+
+  const handleSendBulkEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const selectedIds = [...selectedLeadIds];
+    if (selectedIds.length === 0 || selectedIds.length > 50) {
+      toast.error("Select between 1 and 50 leads to email.");
+      return;
+    }
+    if (
+      !confirm(
+        `Send this email individually to ${selectedIds.length} selected lead${selectedIds.length === 1 ? "" : "s"}?`,
+      )
+    ) {
+      return;
+    }
+
+    setSendingBulkEmail(true);
+    try {
+      const result = await sendBulkLeadEmail(
+        selectedIds,
+        bulkEmailSubject,
+        bulkEmailBody,
+      );
+      if (!result.success) {
+        toast.error(result.error || "Failed to send email.");
+        return;
+      }
+
+      setIsBulkEmailOpen(false);
+      setSelectedLeadIds(new Set());
+      setBulkEmailSubject("");
+      setBulkEmailBody("");
+      const sentCount = result.sentCount ?? 0;
+      const failedCount = result.failedCount ?? 0;
+      const skippedCount = result.skippedCount ?? 0;
+      if (sentCount > 0) {
+        toast.success(`Email sent to ${sentCount} lead(s).`);
+      }
+      if (failedCount > 0) {
+        toast.error(`Failed to send to ${failedCount} lead(s).`);
+      }
+      if (skippedCount > 0) {
+        toast.error(`${skippedCount} lead(s) were skipped (missing or unsubscribed).`);
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Unexpected error while sending email.");
+    } finally {
+      setSendingBulkEmail(false);
+    }
+  };
 
   const openCreate = () => {
     setEditingId(null);
@@ -351,12 +440,48 @@ export default function LeadsCrmPage() {
         </div>
       </div>
 
+      {selectedLeadIds.size > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
+          <span className="text-xs font-mono text-neutral-300">
+            {selectedLeadIds.size} lead{selectedLeadIds.size === 1 ? "" : "s"} selected
+            <span className="text-neutral-500"> (up to 50 per email)</span>
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedLeadIds(new Set())}
+              className="px-3 py-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white text-xs font-mono uppercase"
+            >
+              Clear Selection
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsBulkEmailOpen(true)}
+              disabled={selectedLeadIds.size > 50}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black font-semibold uppercase tracking-wider hover:bg-neutral-200 disabled:opacity-50 text-xs font-mono"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              Email Selected
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="rounded-2xl border border-white/10 bg-neutral-950 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-white/10 text-neutral-400 font-mono uppercase bg-neutral-900/50">
                 <th className="py-3 px-3 w-8"></th>
+                <th className="py-3 px-2 w-8 text-center">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all visible leads"
+                    checked={allVisibleSelected}
+                    onChange={toggleVisibleLeadSelection}
+                    className="accent-emerald-400"
+                  />
+                </th>
                 <th className="py-3 px-4">Lead Contact</th>
                 <th className="py-3 px-4">Company / Org</th>
                 <th className="py-3 px-4">Priority</th>
@@ -370,7 +495,7 @@ export default function LeadsCrmPage() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="py-12 text-center text-neutral-500 font-mono"
                   >
                     Loading CRM telemetry...
@@ -379,7 +504,7 @@ export default function LeadsCrmPage() {
               ) : leads.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="py-12 text-center text-neutral-500 font-mono"
                   >
                     No leads found matching criteria.
@@ -412,6 +537,20 @@ export default function LeadsCrmPage() {
                               <ChevronRight className="w-4 h-4" />
                             )}
                           </button>
+                        </td>
+                        <td
+                          className="py-4 px-2 text-center"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${lead.name}`}
+                            checked={selectedLeadIds.has(String(lead._id))}
+                            onChange={() =>
+                              toggleLeadSelection(String(lead._id))
+                            }
+                            className="accent-emerald-400"
+                          />
                         </td>
                         <td className="py-4 px-4">
                           <div className="font-bold text-white">{lead.name}</div>
@@ -491,7 +630,7 @@ export default function LeadsCrmPage() {
                       {/* Dropdown Expandable Row Showing Full Description */}
                       {isExpanded && (
                         <tr className="bg-neutral-900/60 border-t border-b border-white/10 animate-in fade-in duration-200">
-                          <td colSpan={8} className="p-6">
+                          <td colSpan={9} className="p-6">
                             <div className="space-y-4 max-w-4xl">
                               <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-300 flex items-center gap-2">
@@ -574,6 +713,93 @@ export default function LeadsCrmPage() {
           </table>
         </div>
       </div>
+
+      {isBulkEmailOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-neutral-950 border border-white/20 rounded-2xl max-w-xl w-full p-6 sm:p-8 space-y-5 my-8">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div>
+                <h3 className="text-lg font-bold text-white font-mono uppercase">
+                  Email Selected Leads
+                </h3>
+                <p className="text-xs text-neutral-400 font-mono mt-1">
+                  Sending individually to {selectedLeadIds.size} selected lead(s)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBulkEmailOpen(false)}
+                disabled={sendingBulkEmail}
+                className="text-neutral-400 hover:text-white disabled:opacity-50"
+                aria-label="Close email composer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSendBulkEmail} className="space-y-4">
+              <div className="space-y-1">
+                <label
+                  htmlFor="bulk-email-subject"
+                  className="text-xs text-neutral-400 font-mono uppercase"
+                >
+                  Subject *
+                </label>
+                <input
+                  id="bulk-email-subject"
+                  type="text"
+                  required
+                  maxLength={200}
+                  value={bulkEmailSubject}
+                  onChange={(e) => setBulkEmailSubject(e.target.value)}
+                  placeholder="e.g. Following up on your RIZMEC inquiry"
+                  className="w-full px-3 py-2 bg-neutral-900 border border-white/10 rounded-lg text-white text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="bulk-email-body"
+                  className="text-xs text-neutral-400 font-mono uppercase"
+                >
+                  Message *
+                </label>
+                <textarea
+                  id="bulk-email-body"
+                  required
+                  rows={8}
+                  maxLength={10_000}
+                  value={bulkEmailBody}
+                  onChange={(e) => setBulkEmailBody(e.target.value)}
+                  placeholder="Write your message..."
+                  className="w-full px-3 py-2 bg-neutral-900 border border-white/10 rounded-lg text-white text-sm"
+                />
+                <p className="text-[10px] text-neutral-500 font-mono">
+                  Personalization available: {"{{name}}"} and {"{{company}}"}.
+                  Unsubscribed leads will be skipped.
+                </p>
+              </div>
+              <div className="flex justify-end gap-3 border-t border-white/10 pt-4 font-mono text-xs">
+                <button
+                  type="button"
+                  onClick={() => setIsBulkEmailOpen(false)}
+                  disabled={sendingBulkEmail}
+                  className="px-4 py-2 rounded-lg border border-white/10 text-neutral-400 hover:text-white disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={sendingBulkEmail || selectedLeadIds.size === 0}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-white text-black font-bold uppercase disabled:opacity-50"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {sendingBulkEmail ? "Sending..." : "Send Email"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {isFormOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">

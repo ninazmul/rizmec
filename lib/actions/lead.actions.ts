@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/database";
 import Lead, { ILead } from "@/lib/database/models/lead.model";
 import { requirePermission } from "@/lib/auth/rbac";
 import { revalidatePath } from "next/cache";
+import nodemailer from "nodemailer";
 
 export async function getLeads(params?: {
   status?: string;
@@ -103,6 +104,147 @@ export async function deleteLead(id: string) {
     return { success: true };
   } catch (error: any) {
     console.error("Error deleting lead:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+export async function sendBulkLeadEmail(
+  leadIds: string[],
+  subject: string,
+  body: string,
+) {
+  try {
+    await requirePermission("leads", "update");
+    await connectToDatabase();
+
+    if (
+      !Array.isArray(leadIds) ||
+      leadIds.length === 0 ||
+      leadIds.length > 50 ||
+      leadIds.some((id) => typeof id !== "string")
+    ) {
+      return { success: false, error: "Select between 1 and 50 leads to email." };
+    }
+
+    const uniqueLeadIds = [...new Set(leadIds)];
+    if (uniqueLeadIds.some((id) => !/^[a-f\d]{24}$/i.test(id))) {
+      return { success: false, error: "One or more selected leads are invalid." };
+    }
+
+    const cleanSubject = typeof subject === "string" ? subject.trim() : "";
+    const cleanBody = typeof body === "string" ? body.trim() : "";
+    if (
+      !cleanSubject ||
+      cleanSubject.length > 200 ||
+      /[\r\n]/.test(cleanSubject) ||
+      !cleanBody ||
+      cleanBody.length > 10_000
+    ) {
+      return {
+        success: false,
+        error: "Enter a subject (up to 200 characters) and message (up to 10,000 characters).",
+      };
+    }
+
+    const smtpUser = process.env.SMTP_USER || process.env.EMAIL_USER;
+    const smtpPass = process.env.SMTP_PASS || process.env.EMAIL_PASS;
+    if (!smtpUser || !smtpPass) {
+      return {
+        success: false,
+        error: "SMTP is not configured. Set SMTP_USER and SMTP_PASS to send email.",
+      };
+    }
+
+    const leads = await Lead.find({
+      _id: { $in: uniqueLeadIds },
+      tags: { $ne: "unsubscribed" },
+    })
+      .select("name company email")
+      .lean();
+
+    if (leads.length === 0) {
+      return {
+        success: false,
+        error: "No eligible selected leads found. Unsubscribed leads are excluded.",
+      };
+    }
+
+    const smtpPort = Number(process.env.SMTP_PORT) || 465;
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || "smtp.gmail.com",
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: smtpUser, pass: smtpPass },
+    });
+
+    const escapeHtml = (value: string) =>
+      value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    const baseUrl = (
+      process.env.NEXT_PUBLIC_APP_URL ||
+      process.env.NEXT_PUBLIC_SERVER_URL ||
+      "https://rizmec.com"
+    ).replace(/\/$/, "");
+
+    let sentCount = 0;
+    let failedCount = 0;
+    const batchSize = 5;
+
+    for (let i = 0; i < leads.length; i += batchSize) {
+      const batch = leads.slice(i, i + batchSize);
+      await Promise.all(
+        batch.map(async (lead) => {
+          const name = String(lead.name || "");
+          const company = String(lead.company || "Partner");
+          const personalizedSubject = cleanSubject
+            .replaceAll("{{name}}", name)
+            .replaceAll("{{company}}", company)
+            .replace(/[\r\n]+/g, " ")
+            .slice(0, 200);
+          const safeBody = escapeHtml(cleanBody)
+            .replaceAll("{{name}}", escapeHtml(name))
+            .replaceAll("{{company}}", escapeHtml(company))
+            .replace(/\r?\n/g, "<br/>");
+          const unsubscribeUrl = `${baseUrl}/unsubscribe?email=${encodeURIComponent(lead.email)}`;
+
+          try {
+            await transporter.sendMail({
+              from: `"RIZMEC" <${smtpUser}>`,
+              to: lead.email,
+              subject: personalizedSubject,
+              html: `
+                <div style="font-family: sans-serif; line-height: 1.6; color: #18181b;">
+                  <div>${safeBody}</div>
+                  <hr style="margin-top: 24px; border: 0; border-top: 1px solid #e4e4e7;" />
+                  <p style="font-size: 12px; color: #71717a;">
+                    You are receiving this message because you interacted with RIZMEC.
+                    <a href="${unsubscribeUrl}">Unsubscribe</a>
+                  </p>
+                </div>
+              `,
+            });
+            sentCount++;
+          } catch (error) {
+            console.error(`Error emailing lead ${lead._id}:`, error);
+            failedCount++;
+          }
+        }),
+      );
+    }
+
+    transporter.close();
+    return {
+      success: true,
+      sentCount,
+      failedCount,
+      skippedCount: uniqueLeadIds.length - leads.length,
+    };
+  } catch (error: any) {
+    console.error("Error sending bulk lead email:", error);
     return { success: false, error: error.message };
   }
 }
