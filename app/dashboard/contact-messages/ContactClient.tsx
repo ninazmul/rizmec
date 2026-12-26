@@ -27,6 +27,7 @@ import {
 import {
   deleteBulkContactMessages,
   deleteContactMessage,
+  sendBulkContactMessageEmail,
   updateBulkContactMessageStatus,
   updateContactMessageStatus,
 } from "@/lib/actions/contact.actions";
@@ -48,6 +49,10 @@ export default function ContactClient({ initialMessages, access }: Props) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkStatus, setBulkStatus] = useState("read");
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
+  const [isBulkEmailOpen, setIsBulkEmailOpen] = useState(false);
+  const [bulkEmailSubject, setBulkEmailSubject] = useState("");
+  const [bulkEmailBody, setBulkEmailBody] = useState("");
+  const [sendingBulkEmail, setSendingBulkEmail] = useState(false);
   const [selectedMsg, setSelectedMsg] = useState<any>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -194,6 +199,73 @@ export default function ContactClient({ initialMessages, access }: Props) {
     }
   };
 
+  const handleBulkEmail = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const ids = [...selectedIds];
+    if (ids.length === 0 || ids.length > 50) {
+      toast.error("Select between 1 and 50 messages to email.");
+      return;
+    }
+    if (
+      !confirm(
+        `Send this reply individually to ${ids.length} contact${ids.length === 1 ? "" : "s"}?`,
+      )
+    ) {
+      return;
+    }
+
+    setSendingBulkEmail(true);
+    try {
+      const result = await sendBulkContactMessageEmail(
+        ids,
+        bulkEmailSubject,
+        bulkEmailBody,
+      );
+      if (!result.success) {
+        toast.error(result.error || "Failed to send email.");
+        return;
+      }
+
+      const updatedIds = new Set(result.statusUpdatedIds || []);
+      setMessages((prev) =>
+        prev.map((message) =>
+          updatedIds.has(String(message._id))
+            ? { ...message, status: "replied" }
+            : message,
+        ),
+      );
+      if (selectedMsg && updatedIds.has(String(selectedMsg._id))) {
+        setSelectedMsg((prev: any) => (prev ? { ...prev, status: "replied" } : null));
+      }
+      setIsBulkEmailOpen(false);
+      setSelectedIds(new Set());
+      setBulkEmailSubject("");
+      setBulkEmailBody("");
+
+      const sentCount = result.sentCount ?? 0;
+      const failedCount = result.failedCount ?? 0;
+      const skippedCount = result.skippedCount ?? 0;
+      if (sentCount > 0) {
+        toast.success(`Email sent to ${sentCount} contact(s).`);
+      }
+      if (failedCount > 0) {
+        toast.error(`Failed to email ${failedCount} contact(s).`);
+      }
+      if (skippedCount > 0) {
+        toast.error(`${skippedCount} selected message(s) were not found.`);
+      }
+      if (result.statusUpdateError) {
+        toast.error(result.statusUpdateError);
+      } else if ((result.statusUpdatedCount ?? 0) > 0) {
+        toast.success(`Marked ${result.statusUpdatedCount} message(s) as replied.`);
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Unexpected error while sending email.");
+    } finally {
+      setSendingBulkEmail(false);
+    }
+  };
+
   // Copy description to clipboard
   const handleCopyText = (text: string, id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -320,12 +392,13 @@ export default function ContactClient({ initialMessages, access }: Props) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
           <span className="text-xs font-mono text-neutral-300">
             {selectedIds.size} message{selectedIds.size === 1 ? "" : "s"} selected
+            <span className="text-neutral-500"> (up to 50 per email)</span>
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}
-              disabled={bulkActionLoading}
+              disabled={bulkActionLoading || sendingBulkEmail}
               className="px-3 py-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white text-xs font-mono uppercase disabled:opacity-50"
             >
               Clear Selection
@@ -336,7 +409,7 @@ export default function ContactClient({ initialMessages, access }: Props) {
                   aria-label="New status for selected contact messages"
                   value={bulkStatus}
                   onChange={(e) => setBulkStatus(e.target.value)}
-                  disabled={bulkActionLoading}
+                  disabled={bulkActionLoading || sendingBulkEmail}
                   className="px-3 py-2 bg-neutral-900 border border-white/10 rounded-lg text-white text-xs font-mono uppercase disabled:opacity-50"
                 >
                   <option value="new">New / Unread</option>
@@ -347,7 +420,7 @@ export default function ContactClient({ initialMessages, access }: Props) {
                 <button
                   type="button"
                   onClick={handleBulkStatusChange}
-                  disabled={bulkActionLoading}
+                  disabled={bulkActionLoading || sendingBulkEmail}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/30 text-emerald-300 font-semibold uppercase tracking-wider hover:bg-emerald-500/10 disabled:opacity-50 text-xs font-mono"
                 >
                   <Check className="w-3.5 h-3.5" />
@@ -359,11 +432,22 @@ export default function ContactClient({ initialMessages, access }: Props) {
               <button
                 type="button"
                 onClick={handleBulkDelete}
-                disabled={bulkActionLoading}
+                disabled={bulkActionLoading || sendingBulkEmail}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-rose-500/30 text-rose-400 font-semibold uppercase tracking-wider hover:bg-rose-500/10 disabled:opacity-50 text-xs font-mono"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {bulkActionLoading ? "Working..." : "Delete Selected"}
+              </button>
+            )}
+            {canUpdate && (
+              <button
+                type="button"
+                onClick={() => setIsBulkEmailOpen(true)}
+                disabled={selectedIds.size > 50 || bulkActionLoading || sendingBulkEmail}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black font-semibold uppercase tracking-wider hover:bg-neutral-200 disabled:opacity-50 text-xs font-mono"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                Email Selected
               </button>
             )}
           </div>
@@ -383,7 +467,7 @@ export default function ContactClient({ initialMessages, access }: Props) {
                     aria-label="Select all filtered contact messages"
                     checked={allFilteredSelected}
                     onChange={toggleFilteredSelection}
-                    disabled={bulkActionLoading}
+                    disabled={bulkActionLoading || sendingBulkEmail}
                     className="accent-emerald-400"
                   />
                 </th>
@@ -453,7 +537,7 @@ export default function ContactClient({ initialMessages, access }: Props) {
                                 return next;
                               });
                             }}
-                            disabled={bulkActionLoading}
+                            disabled={bulkActionLoading || sendingBulkEmail}
                             className="accent-emerald-400"
                           />
                         </td>
@@ -699,6 +783,92 @@ export default function ContactClient({ initialMessages, access }: Props) {
           </table>
         </div>
       </div>
+
+      {isBulkEmailOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-neutral-950 border border-white/20 rounded-2xl max-w-xl w-full p-6 sm:p-8 space-y-5 my-8">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div>
+                <h3 className="text-lg font-bold text-white font-mono uppercase">
+                  Email Selected Contacts
+                </h3>
+                <p className="text-xs text-neutral-400 font-mono mt-1">
+                  Sending individually to {selectedIds.size} contact(s); successful replies will be marked replied.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBulkEmailOpen(false)}
+                disabled={sendingBulkEmail}
+                className="text-neutral-400 hover:text-white disabled:opacity-50"
+                aria-label="Close email composer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleBulkEmail} className="space-y-4">
+              <div className="space-y-1">
+                <label
+                  htmlFor="contact-bulk-email-subject"
+                  className="text-xs text-neutral-400 font-mono uppercase"
+                >
+                  Subject *
+                </label>
+                <input
+                  id="contact-bulk-email-subject"
+                  type="text"
+                  required
+                  maxLength={200}
+                  value={bulkEmailSubject}
+                  onChange={(e) => setBulkEmailSubject(e.target.value)}
+                  placeholder="Re: Your inquiry with RIZMEC"
+                  className="w-full px-3 py-2 bg-neutral-900 border border-white/10 rounded-lg text-white text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="contact-bulk-email-body"
+                  className="text-xs text-neutral-400 font-mono uppercase"
+                >
+                  Reply *
+                </label>
+                <textarea
+                  id="contact-bulk-email-body"
+                  required
+                  rows={8}
+                  maxLength={10_000}
+                  value={bulkEmailBody}
+                  onChange={(e) => setBulkEmailBody(e.target.value)}
+                  placeholder="Write your reply..."
+                  className="w-full px-3 py-2 bg-neutral-900 border border-white/10 rounded-lg text-white text-sm"
+                />
+                <p className="text-[10px] text-neutral-500 font-mono">
+                  Personalization available: {"{{name}}"} and {"{{company}}"}.
+                </p>
+              </div>
+              <div className="flex justify-end gap-3 border-t border-white/10 pt-4 font-mono text-xs">
+                <button
+                  type="button"
+                  onClick={() => setIsBulkEmailOpen(false)}
+                  disabled={sendingBulkEmail}
+                  className="px-4 py-2 rounded-lg border border-white/10 text-neutral-400 hover:text-white disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={sendingBulkEmail || selectedIds.size === 0 || selectedIds.size > 50}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-white text-black font-bold uppercase disabled:opacity-50"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {sendingBulkEmail ? "Sending..." : "Send Reply"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Full Description Modal Dialog */}
       {selectedMsg && (

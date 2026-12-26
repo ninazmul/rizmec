@@ -172,7 +172,7 @@ export async function sendBulkLeadEmail(
   body: string,
 ) {
   try {
-    await requirePermission("leads", "update");
+    const access = await requirePermission("leads", "update");
     await connectToDatabase();
 
     if (
@@ -250,6 +250,7 @@ export async function sendBulkLeadEmail(
 
     let sentCount = 0;
     let failedCount = 0;
+    const sentLeadIds: string[] = [];
     const batchSize = 5;
 
     for (let i = 0; i < leads.length; i += batchSize) {
@@ -286,6 +287,7 @@ export async function sendBulkLeadEmail(
               `,
             });
             sentCount++;
+            sentLeadIds.push(String(lead._id));
           } catch (error) {
             console.error(`Error emailing lead ${lead._id}:`, error);
             failedCount++;
@@ -295,11 +297,40 @@ export async function sendBulkLeadEmail(
     }
 
     transporter.close();
+    let statusUpdateError: string | undefined;
+    let statusUpdatedCount = 0;
+    if (sentLeadIds.length > 0) {
+      try {
+        const statusResult = await Lead.updateMany(
+          { _id: { $in: sentLeadIds } },
+          {
+            $set: { status: "contacted" },
+            $push: {
+              timeline: {
+                date: new Date(),
+                note: `Bulk email sent: "${cleanSubject}"`,
+                author: access.name || "Admin",
+              },
+            },
+          },
+        );
+        statusUpdatedCount = statusResult.modifiedCount;
+      } catch (error) {
+        console.error("Failed to update leads after bulk email:", error);
+        statusUpdateError =
+          "Email was sent, but lead status could not be updated. Refresh and check the records.";
+      }
+    }
+
+    revalidatePath("/dashboard/leads");
     return {
       success: true,
       sentCount,
       failedCount,
       skippedCount: uniqueLeadIds.length - leads.length,
+      statusUpdatedIds: statusUpdateError ? [] : sentLeadIds,
+      statusUpdatedCount,
+      statusUpdateError,
     };
   } catch (error: any) {
     console.error("Error sending bulk lead email:", error);

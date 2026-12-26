@@ -182,7 +182,7 @@ export default function LeadsCrmPage() {
     }
     if (
       !confirm(
-        `Send this email individually to ${selectedIds.length} selected lead${selectedIds.length === 1 ? "" : "s"}?`,
+        `Send this email individually to ${selectedIds.length} selected lead${selectedIds.length === 1 ? "" : "s"}? Successful sends will mark those leads as contacted.`,
       )
     ) {
       return;
@@ -204,6 +204,16 @@ export default function LeadsCrmPage() {
       setSelectedLeadIds(new Set());
       setBulkEmailSubject("");
       setBulkEmailBody("");
+      const statusUpdatedIds = new Set(result.statusUpdatedIds || []);
+      if (statusUpdatedIds.size > 0) {
+        setLeads((prev) =>
+          prev.map((lead) =>
+            statusUpdatedIds.has(String(lead._id))
+              ? { ...lead, status: "contacted" }
+              : lead,
+          ),
+        );
+      }
       const sentCount = result.sentCount ?? 0;
       const failedCount = result.failedCount ?? 0;
       const skippedCount = result.skippedCount ?? 0;
@@ -216,6 +226,12 @@ export default function LeadsCrmPage() {
       if (skippedCount > 0) {
         toast.error(`${skippedCount} lead(s) were skipped (missing or unsubscribed).`);
       }
+      if (result.statusUpdateError) {
+        toast.error(result.statusUpdateError);
+      } else if ((result.statusUpdatedCount ?? 0) > 0) {
+        toast.success(`Marked ${result.statusUpdatedCount} lead(s) as contacted.`);
+      }
+      await fetchLeads();
     } catch (error: any) {
       toast.error(error.message || "Unexpected error while sending email.");
     } finally {
@@ -842,7 +858,7 @@ export default function LeadsCrmPage() {
                 />
                 <p className="text-[10px] text-neutral-500 font-mono">
                   Personalization available: {"{{name}}"} and {"{{company}}"}.
-                  Unsubscribed leads will be skipped.
+                  Unsubscribed leads will be skipped. Successful sends mark leads as contacted.
                 </p>
               </div>
               <div className="flex justify-end gap-3 border-t border-white/10 pt-4 font-mono text-xs">

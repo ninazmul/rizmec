@@ -240,6 +240,146 @@ export async function updateBulkContactMessageStatus(
   }
 }
 
+export async function sendBulkContactMessageEmail(
+  ids: string[],
+  subject: string,
+  body: string,
+) {
+  try {
+    const access = await requirePermission("leads", "update");
+    if (
+      !Array.isArray(ids) ||
+      ids.length === 0 ||
+      ids.length > 50 ||
+      ids.some((id) => typeof id !== "string")
+    ) {
+      return { success: false, error: "Select between 1 and 50 messages to email." };
+    }
+
+    const uniqueIds = [...new Set(ids)];
+    if (uniqueIds.some((id) => !/^[a-f\d]{24}$/i.test(id))) {
+      return { success: false, error: "One or more selected messages are invalid." };
+    }
+
+    const cleanSubject = typeof subject === "string" ? subject.trim() : "";
+    const cleanBody = typeof body === "string" ? body.trim() : "";
+    if (
+      !cleanSubject ||
+      cleanSubject.length > 200 ||
+      /[\r\n]/.test(cleanSubject) ||
+      !cleanBody ||
+      cleanBody.length > 10_000
+    ) {
+      return {
+        success: false,
+        error: "Enter a subject (up to 200 characters) and message (up to 10,000 characters).",
+      };
+    }
+
+    const smtpUser = process.env.SMTP_USER || process.env.EMAIL_USER;
+    const smtpPass = process.env.SMTP_PASS || process.env.EMAIL_PASS;
+    if (!smtpUser || !smtpPass) {
+      return {
+        success: false,
+        error: "SMTP is not configured. Set SMTP_USER and SMTP_PASS to send email.",
+      };
+    }
+
+    await connectToDatabase();
+    const messages = await ContactMessage.find({ _id: { $in: uniqueIds } })
+      .select("name company email")
+      .lean();
+    if (messages.length === 0) {
+      return { success: false, error: "No selected contact messages were found." };
+    }
+
+    const smtpPort = Number(process.env.SMTP_PORT) || 465;
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || "smtp.gmail.com",
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: smtpUser, pass: smtpPass },
+    });
+    const escapeHtml = (value: string) =>
+      value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+
+    let sentCount = 0;
+    let failedCount = 0;
+    const sentMessageIds: string[] = [];
+    const batchSize = 5;
+
+    for (let i = 0; i < messages.length; i += batchSize) {
+      const batch = messages.slice(i, i + batchSize);
+      await Promise.all(
+        batch.map(async (message) => {
+          const name = String(message.name || "");
+          const company = String(message.company || "");
+          const personalizedSubject = cleanSubject
+            .replaceAll("{{name}}", name)
+            .replaceAll("{{company}}", company)
+            .replace(/[\r\n]+/g, " ")
+            .slice(0, 200);
+          const safeBody = escapeHtml(cleanBody)
+            .replaceAll("{{name}}", escapeHtml(name))
+            .replaceAll("{{company}}", escapeHtml(company))
+            .replace(/\r?\n/g, "<br/>");
+
+          try {
+            await transporter.sendMail({
+              from: `"RIZMEC" <${smtpUser}>`,
+              to: message.email,
+              subject: personalizedSubject,
+              html: `<div style="font-family: sans-serif; line-height: 1.6; color: #18181b;">${safeBody}</div>`,
+            });
+            sentCount++;
+            sentMessageIds.push(String(message._id));
+          } catch (error) {
+            console.error(`Error replying to contact message ${message._id}:`, error);
+            failedCount++;
+          }
+        }),
+      );
+    }
+
+    transporter.close();
+    let statusUpdateError: string | undefined;
+    let statusUpdatedCount = 0;
+    if (sentMessageIds.length > 0) {
+      try {
+        const statusResult = await ContactMessage.updateMany(
+          { _id: { $in: sentMessageIds } },
+          { $set: { status: "replied" } },
+          { runValidators: true },
+        );
+        statusUpdatedCount = statusResult.matchedCount;
+      } catch (error) {
+        console.error("Failed to mark contact messages replied after email:", error);
+        statusUpdateError =
+          "Email was sent, but contact message status could not be updated. Refresh and check the messages.";
+      }
+    }
+
+    revalidatePath("/dashboard/contact-messages");
+    return {
+      success: true,
+      sentCount,
+      failedCount,
+      skippedCount: uniqueIds.length - messages.length,
+      statusUpdatedIds: statusUpdateError ? [] : sentMessageIds,
+      statusUpdatedCount,
+      statusUpdateError,
+    };
+  } catch (error: any) {
+    console.error("Error sending bulk contact message email:", error);
+    return { success: false, error: error.message };
+  }
+}
+
 export async function deleteContactMessage(id: string) {
   try {
     await requirePermission("leads", "delete");
