@@ -8,6 +8,13 @@ import { revalidatePath } from "next/cache";
 import nodemailer from "nodemailer";
 import { auth, currentUser } from "@clerk/nextjs/server";
 
+const CONTACT_MESSAGE_STATUSES = new Set([
+  "new",
+  "read",
+  "replied",
+  "archived",
+]);
+
 export async function submitContactMessage(data: {
   name: string;
   company?: string;
@@ -159,7 +166,7 @@ export async function submitContactMessage(data: {
 
 export async function getContactMessages() {
   try {
-    await requirePermission("dashboard", "read");
+    await requirePermission("leads", "read");
     await connectToDatabase();
 
     const messages = await ContactMessage.find().sort({ createdAt: -1 }).lean();
@@ -175,12 +182,15 @@ export async function updateContactMessageStatus(
   status: string,
 ) {
   try {
-    await requirePermission("dashboard", "update");
+    await requirePermission("leads", "update");
+    if (!CONTACT_MESSAGE_STATUSES.has(status)) {
+      return { success: false, error: "Invalid contact message status." };
+    }
     await connectToDatabase();
     const updated = await ContactMessage.findByIdAndUpdate(
       id,
       { status },
-      { new: true },
+      { new: true, runValidators: true },
     ).lean();
     if (!updated) return { success: false, error: "Message not found" };
     revalidatePath("/dashboard/contact-messages");
@@ -191,15 +201,87 @@ export async function updateContactMessageStatus(
   }
 }
 
+export async function updateBulkContactMessageStatus(
+  ids: string[],
+  status: string,
+) {
+  try {
+    await requirePermission("leads", "update");
+    if (
+      !Array.isArray(ids) ||
+      ids.length === 0 ||
+      ids.some((id) => typeof id !== "string") ||
+      !CONTACT_MESSAGE_STATUSES.has(status)
+    ) {
+      return { success: false, error: "Select messages and a valid status." };
+    }
+
+    const uniqueIds = [...new Set(ids)];
+    if (uniqueIds.some((id) => !/^[a-f\d]{24}$/i.test(id))) {
+      return { success: false, error: "One or more selected messages are invalid." };
+    }
+
+    await connectToDatabase();
+    const result = await ContactMessage.updateMany(
+      { _id: { $in: uniqueIds } },
+      { $set: { status } },
+      { runValidators: true },
+    );
+
+    revalidatePath("/dashboard/contact-messages");
+    return {
+      success: true,
+      updatedCount: result.modifiedCount,
+      skippedCount: uniqueIds.length - result.matchedCount,
+    };
+  } catch (error: any) {
+    console.error("Error updating bulk contact message status:", error);
+    return { success: false, error: error.message };
+  }
+}
+
 export async function deleteContactMessage(id: string) {
   try {
-    await requirePermission("dashboard", "delete");
+    await requirePermission("leads", "delete");
     await connectToDatabase();
     await ContactMessage.findByIdAndDelete(id);
     revalidatePath("/dashboard/contact-messages");
     return { success: true };
   } catch (error: any) {
     console.error("Error deleting contact message:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+export async function deleteBulkContactMessages(ids: string[]) {
+  try {
+    await requirePermission("leads", "delete");
+    if (
+      !Array.isArray(ids) ||
+      ids.length === 0 ||
+      ids.some((id) => typeof id !== "string")
+    ) {
+      return { success: false, error: "Select at least one contact message to delete." };
+    }
+
+    const uniqueIds = [...new Set(ids)];
+    if (uniqueIds.some((id) => !/^[a-f\d]{24}$/i.test(id))) {
+      return { success: false, error: "One or more selected messages are invalid." };
+    }
+
+    await connectToDatabase();
+    const result = await ContactMessage.deleteMany({
+      _id: { $in: uniqueIds },
+    });
+
+    revalidatePath("/dashboard/contact-messages");
+    return {
+      success: true,
+      deletedCount: result.deletedCount,
+      skippedCount: uniqueIds.length - result.deletedCount,
+    };
+  } catch (error: any) {
+    console.error("Error deleting bulk contact messages:", error);
     return { success: false, error: error.message };
   }
 }

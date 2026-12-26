@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
 import {
   Trash2,
@@ -24,7 +24,12 @@ import {
   X,
   Send,
 } from "lucide-react";
-import { updateContactMessageStatus, deleteContactMessage } from "@/lib/actions/contact.actions";
+import {
+  deleteBulkContactMessages,
+  deleteContactMessage,
+  updateBulkContactMessageStatus,
+  updateContactMessageStatus,
+} from "@/lib/actions/contact.actions";
 import { DashboardAccess } from "@/lib/auth/rbac-rules";
 import { usePermissions } from "@/lib/hooks/use-permissions";
 import toast from "react-hot-toast";
@@ -40,6 +45,9 @@ export default function ContactClient({ initialMessages, access }: Props) {
   const canDelete = hasPermission("leads", "delete");
 
   const [messages, setMessages] = useState(initialMessages);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkStatus, setBulkStatus] = useState("read");
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
   const [selectedMsg, setSelectedMsg] = useState<any>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -91,10 +99,98 @@ export default function ContactClient({ initialMessages, access }: Props) {
     if (res.success) {
       toast.success("Contact message deleted!");
       setMessages((prev) => prev.filter((m) => m._id !== id));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
       if (selectedMsg?._id === id) setSelectedMsg(null);
       if (expandedId === id) setExpandedId(null);
     } else {
       toast.error(res.error || "Failed to delete message");
+    }
+  };
+
+  const handleBulkStatusChange = async () => {
+    const ids = [...selectedIds];
+    if (ids.length === 0) return;
+    if (
+      !confirm(
+        `Set ${ids.length} selected message${ids.length === 1 ? "" : "s"} to ${bulkStatus}?`,
+      )
+    ) {
+      return;
+    }
+
+    setBulkActionLoading(true);
+    try {
+      const result = await updateBulkContactMessageStatus(ids, bulkStatus);
+      if (!result.success) {
+        toast.error(result.error || "Failed to update contact message statuses.");
+        return;
+      }
+
+      const selected = new Set(ids);
+      setMessages((prev) =>
+        prev.map((message) =>
+          selected.has(String(message._id))
+            ? { ...message, status: bulkStatus }
+            : message,
+        ),
+      );
+      if (selectedMsg && selected.has(String(selectedMsg._id))) {
+        setSelectedMsg((prev: any) => (prev ? { ...prev, status: bulkStatus } : null));
+      }
+      setSelectedIds(new Set());
+      toast.success(`Updated ${result.updatedCount ?? 0} contact message(s).`);
+      if (result.skippedCount) {
+        toast.error(`${result.skippedCount} selected message(s) were not found.`);
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Unexpected error while updating messages.");
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = [...selectedIds];
+    if (ids.length === 0 || !canDelete) return;
+    if (
+      !confirm(
+        `Permanently delete ${ids.length} selected contact message${ids.length === 1 ? "" : "s"}? This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+
+    setBulkActionLoading(true);
+    try {
+      const result = await deleteBulkContactMessages(ids);
+      if (!result.success) {
+        toast.error(result.error || "Failed to delete contact messages.");
+        return;
+      }
+
+      const deleted = new Set(ids);
+      setMessages((prev) =>
+        prev.filter((message) => !deleted.has(String(message._id))),
+      );
+      if (selectedMsg && deleted.has(String(selectedMsg._id))) {
+        setSelectedMsg(null);
+      }
+      if (expandedId && deleted.has(String(expandedId))) {
+        setExpandedId(null);
+      }
+      setSelectedIds(new Set());
+      toast.success(`Deleted ${result.deletedCount ?? 0} contact message(s).`);
+      if (result.skippedCount) {
+        toast.error(`${result.skippedCount} selected message(s) were not found.`);
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Unexpected error while deleting messages.");
+    } finally {
+      setBulkActionLoading(false);
     }
   };
 
@@ -133,6 +229,19 @@ export default function ContactClient({ initialMessages, access }: Props) {
   const unreadCount = messages.filter(
     (m) => m.status === "unread" || m.status === "new"
   ).length;
+  const filteredIds = filteredMessages.map((message) => String(message._id));
+  const allFilteredSelected =
+    filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id));
+
+  const toggleFilteredSelection = () => {
+    const next = new Set(selectedIds);
+    if (allFilteredSelected) {
+      filteredIds.forEach((id) => next.delete(id));
+    } else {
+      filteredIds.forEach((id) => next.add(id));
+    }
+    setSelectedIds(next);
+  };
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -207,6 +316,60 @@ export default function ContactClient({ initialMessages, access }: Props) {
         </div>
       </div>
 
+      {selectedIds.size > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
+          <span className="text-xs font-mono text-neutral-300">
+            {selectedIds.size} message{selectedIds.size === 1 ? "" : "s"} selected
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              disabled={bulkActionLoading}
+              className="px-3 py-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white text-xs font-mono uppercase disabled:opacity-50"
+            >
+              Clear Selection
+            </button>
+            {canUpdate && (
+              <>
+                <select
+                  aria-label="New status for selected contact messages"
+                  value={bulkStatus}
+                  onChange={(e) => setBulkStatus(e.target.value)}
+                  disabled={bulkActionLoading}
+                  className="px-3 py-2 bg-neutral-900 border border-white/10 rounded-lg text-white text-xs font-mono uppercase disabled:opacity-50"
+                >
+                  <option value="new">New / Unread</option>
+                  <option value="read">Read</option>
+                  <option value="replied">Replied</option>
+                  <option value="archived">Archived</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={handleBulkStatusChange}
+                  disabled={bulkActionLoading}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/30 text-emerald-300 font-semibold uppercase tracking-wider hover:bg-emerald-500/10 disabled:opacity-50 text-xs font-mono"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  {bulkActionLoading ? "Updating..." : "Apply Status"}
+                </button>
+              </>
+            )}
+            {canDelete && (
+              <button
+                type="button"
+                onClick={handleBulkDelete}
+                disabled={bulkActionLoading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-rose-500/30 text-rose-400 font-semibold uppercase tracking-wider hover:bg-rose-500/10 disabled:opacity-50 text-xs font-mono"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {bulkActionLoading ? "Working..." : "Delete Selected"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Table Container */}
       <div className="rounded-2xl border border-white/10 bg-neutral-950 overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
@@ -214,6 +377,16 @@ export default function ContactClient({ initialMessages, access }: Props) {
             <thead>
               <tr className="border-b border-white/10 text-neutral-400 font-mono uppercase bg-neutral-900/60 select-none">
                 <th className="py-3.5 px-4 w-10"></th>
+                <th className="py-3.5 px-2 w-10 text-center">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all filtered contact messages"
+                    checked={allFilteredSelected}
+                    onChange={toggleFilteredSelection}
+                    disabled={bulkActionLoading}
+                    className="accent-emerald-400"
+                  />
+                </th>
                 <th className="py-3.5 px-4">Contact / Organization</th>
                 <th className="py-3.5 px-4">Service & Budget</th>
                 <th className="py-3.5 px-4 min-w-[260px]">Scope / Description Preview</th>
@@ -225,7 +398,7 @@ export default function ContactClient({ initialMessages, access }: Props) {
             <tbody className="divide-y divide-white/5 font-sans">
               {filteredMessages.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center text-neutral-500 font-mono">
+                  <td colSpan={8} className="py-16 text-center text-neutral-500 font-mono">
                     <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-40" />
                     No contact messages found matching criteria.
                   </td>
@@ -236,10 +409,10 @@ export default function ContactClient({ initialMessages, access }: Props) {
                   const isUnread = msg.status === "unread" || msg.status === "new";
 
                   return (
-                    <tbody key={msg._id} className="group border-b border-white/5">
+                    <Fragment key={msg._id}>
                       <tr
                         onClick={() => toggleExpand(msg)}
-                        className={`cursor-pointer transition-colors ${
+                        className={`group cursor-pointer border-b border-white/5 transition-colors ${
                           isUnread
                             ? "bg-amber-500/[0.04] hover:bg-amber-500/[0.08]"
                             : isExpanded
@@ -261,6 +434,28 @@ export default function ContactClient({ initialMessages, access }: Props) {
                               <ChevronRight className="w-4 h-4" />
                             )}
                           </button>
+                        </td>
+
+                        <td
+                          className="py-4 px-2 text-center"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="checkbox"
+                            aria-label={`Select message from ${msg.name}`}
+                            checked={selectedIds.has(String(msg._id))}
+                            onChange={() => {
+                              const id = String(msg._id);
+                              setSelectedIds((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(id)) next.delete(id);
+                                else next.add(id);
+                                return next;
+                              });
+                            }}
+                            disabled={bulkActionLoading}
+                            className="accent-emerald-400"
+                          />
                         </td>
 
                         {/* Contact & Company */}
@@ -391,7 +586,7 @@ export default function ContactClient({ initialMessages, access }: Props) {
                       {/* Dropdown Expandable Row Showing Full Description */}
                       {isExpanded && (
                         <tr className="bg-neutral-900/60 border-t border-b border-white/10 animate-in fade-in duration-200">
-                          <td colSpan={7} className="p-6">
+                          <td colSpan={8} className="p-6">
                             <div className="space-y-5 max-w-5xl">
                               {/* Metadata Grid */}
                               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
@@ -496,7 +691,7 @@ export default function ContactClient({ initialMessages, access }: Props) {
                           </td>
                         </tr>
                       )}
-                    </tbody>
+                    </Fragment>
                   );
                 })
               )}

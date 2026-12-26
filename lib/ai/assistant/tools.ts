@@ -422,7 +422,7 @@ const ENTITIES: EntityConfig[] = [
   {
     key: "contact_message",
     label: "contact message",
-    module: "dashboard",
+    module: "leads",
     path: "/dashboard/contact-messages",
     model: ContactMessage,
     searchFields: ["email", "name", "subject"],
