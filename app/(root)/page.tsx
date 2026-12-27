@@ -20,7 +20,8 @@ import {
   Compass,
   Boxes,
 } from "lucide-react";
-import { HeroTerminalVisual } from "@/components/home/HeroTerminalVisual";
+import { HeroVideoCarousel } from "@/components/home/HeroVideoCarousel";
+import { HeroVideoCarouselClient } from "@/components/home/HeroVideoCarouselClient";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { CyberGlowMesh } from "@/components/ui/CyberGlowMesh";
 import { getServices } from "@/lib/actions/service.actions";
@@ -31,6 +32,8 @@ import { TestimonialsMarquee } from "@/components/home/TestimonialsMarquee";
 import { ENGINEERING_APPROACH } from "@/constants/verifiedData";
 
 export const revalidate = 60;
+
+const HERO_PLAYLIST_ID = "PLBE6KLW5COCg";
 
 export const metadata: Metadata = {
   title: "RIZMEC — Business Software, ERP & Workflow Automation",
@@ -131,8 +134,17 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Right Column: Interactive Terminal Preview */}
-          <HeroTerminalVisual />
+          {/* Right Column: Playlist Video Carousel */}
+          <React.Suspense
+            fallback={
+              <HeroVideoCarouselClient
+                playlistId={HERO_PLAYLIST_ID}
+                videos={[]}
+              />
+            }
+          >
+            <HeroVideoCarousel playlistId={HERO_PLAYLIST_ID} />
+          </React.Suspense>
         </div>
 
         {/* Hero Architectural Credibility Strip */}
