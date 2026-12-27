@@ -1,4 +1,4 @@
-import { fetchPlaylistItems } from "@/lib/youtube";
+import { fetchPlaylistItemsOldestFirst } from "@/lib/youtube";
 import { HeroVideoCarouselClient } from "./HeroVideoCarouselClient";
 
 export async function HeroVideoCarousel({
@@ -6,7 +6,7 @@ export async function HeroVideoCarousel({
 }: {
   playlistId: string;
 }) {
-  const videos = await fetchPlaylistItems(playlistId);
+  const videos = await fetchPlaylistItemsOldestFirst(playlistId);
 
   return (
     <HeroVideoCarouselClient playlistId={playlistId} videos={videos} />
