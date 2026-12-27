@@ -1,5 +1,4 @@
 {
-  "$schema": "https://modelcontextprotocol.io/schemas/server-card.json",
   "name": "rizmec",
   "version": "1.0.0",
   "description": "RIZMEC MCP server. Exposes read-only tools describing the company profile, engineering services, case studies, and contact details.",

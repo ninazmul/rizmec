@@ -43,9 +43,6 @@ export function HeroVideoCarouselClient({
               <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-neutral-500">
                 RIZMEC / Video Library
               </p>
-              <p className="truncate text-sm font-semibold text-white">
-                {activeVideo?.title ?? "Featured videos"}
-              </p>
             </div>
           </div>
 
