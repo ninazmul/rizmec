@@ -39,6 +39,16 @@ const statusBadge = (status: string) => {
   }
 };
 
+const LEAD_STATUSES = [
+  "new",
+  "contacted",
+  "qualified",
+  "proposal",
+  "negotiation",
+  "won",
+  "lost",
+];
+
 interface OutreachPanelProps {
   configured: boolean;
   initialOutreach: OutreachDraft[];
@@ -54,6 +64,9 @@ export default function OutreachPanel({
   const [selectedDrafts, setSelectedDrafts] = useState<Set<string>>(new Set());
   const [selectedLeads, setSelectedLeads] = useState<Set<string>>(new Set());
   const [leadSearch, setLeadSearch] = useState("");
+  const [leadStatusFilter, setLeadStatusFilter] = useState("all");
+  const [draftSearch, setDraftSearch] = useState("");
+  const [draftStatusFilter, setDraftStatusFilter] = useState("all");
   const [tone, setTone] = useState("consultative and confident");
   const [goal, setGoal] = useState("Book a 20-minute discovery call");
   const [generating, setGenerating] = useState(false);
@@ -69,14 +82,44 @@ export default function OutreachPanel({
 
   const filteredLeads = useMemo(() => {
     const q = leadSearch.trim().toLowerCase();
-    if (!q) return leads;
-    return leads.filter(
-      (l) =>
+    return leads.filter((l) => {
+      const matchesStatus =
+        leadStatusFilter === "all" || (l.status || "new") === leadStatusFilter;
+      const matchesSearch =
+        !q ||
         (l.name || "").toLowerCase().includes(q) ||
         (l.company || "").toLowerCase().includes(q) ||
-        (l.email || "").toLowerCase().includes(q),
-    );
-  }, [leads, leadSearch]);
+        (l.email || "").toLowerCase().includes(q);
+      return matchesStatus && matchesSearch;
+    });
+  }, [leads, leadSearch, leadStatusFilter]);
+
+  const filteredDrafts = useMemo(() => {
+    const q = draftSearch.trim().toLowerCase();
+    return drafts.filter((d) => {
+      const matchesStatus =
+        draftStatusFilter === "all" || d.status === draftStatusFilter;
+      const matchesSearch =
+        !q ||
+        (d.leadName || "").toLowerCase().includes(q) ||
+        (d.company || "").toLowerCase().includes(q) ||
+        (d.to || "").toLowerCase().includes(q) ||
+        (d.subject || "").toLowerCase().includes(q);
+      return matchesStatus && matchesSearch;
+    });
+  }, [drafts, draftSearch, draftStatusFilter]);
+
+  const filteredSelectableDraftIds = useMemo(
+    () =>
+      filteredDrafts
+        .filter((d) => d.status !== "sent" && d.status !== "sending")
+        .map((d) => d._id),
+    [filteredDrafts],
+  );
+
+  const allFilteredDraftsSelected =
+    filteredSelectableDraftIds.length > 0 &&
+    filteredSelectableDraftIds.every((id) => selectedDrafts.has(id));
 
   const toggleLead = (id: string) => {
     setSelectedLeads((prev) => {
@@ -109,6 +152,18 @@ export default function OutreachPanel({
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleFilteredDrafts = () => {
+    setSelectedDrafts((prev) => {
+      const next = new Set(prev);
+      if (allFilteredDraftsSelected) {
+        filteredSelectableDraftIds.forEach((id) => next.delete(id));
+      } else {
+        filteredSelectableDraftIds.forEach((id) => next.add(id));
+      }
       return next;
     });
   };
@@ -223,6 +278,19 @@ export default function OutreachPanel({
               Select Leads ({selectedLeads.size} selected)
             </label>
             <div className="flex items-center gap-2">
+              <select
+                value={leadStatusFilter}
+                onChange={(e) => setLeadStatusFilter(e.target.value)}
+                className="px-3 py-1.5 bg-neutral-900 border border-white/10 rounded-lg text-[11px] text-white focus:outline-none focus:border-white font-mono"
+                aria-label="Filter leads by status"
+              >
+                <option value="all">All statuses</option>
+                {LEAD_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {status.charAt(0).toUpperCase() + status.slice(1)}
+                  </option>
+                ))}
+              </select>
               <input
                 type="text"
                 value={leadSearch}
@@ -233,15 +301,25 @@ export default function OutreachPanel({
               <button
                 type="button"
                 onClick={() =>
-                  setSelectedLeads(
-                    selectedLeads.size === filteredLeads.length
-                      ? new Set()
-                      : new Set(filteredLeads.map((l) => l._id)),
-                  )
+                  setSelectedLeads((prev) => {
+                    const filteredIds = filteredLeads.map((l) => l._id);
+                    const allSelected =
+                      filteredIds.length > 0 &&
+                      filteredIds.every((id) => prev.has(id));
+                    const next = new Set(prev);
+                    filteredIds.forEach((id) => {
+                      if (allSelected) next.delete(id);
+                      else next.add(id);
+                    });
+                    return next;
+                  })
                 }
                 className="text-[11px] font-mono text-neutral-400 hover:text-white uppercase"
               >
-                {selectedLeads.size === filteredLeads.length ? "Clear" : "All"}
+                {filteredLeads.length > 0 &&
+                filteredLeads.every((l) => selectedLeads.has(l._id))
+                  ? "Clear"
+                  : "All"}
               </button>
             </div>
           </div>
@@ -337,19 +415,57 @@ export default function OutreachPanel({
           </button>
         </div>
 
-        {drafts.length === 0 ? (
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <select
+            value={draftStatusFilter}
+            onChange={(e) => setDraftStatusFilter(e.target.value)}
+            className="px-3 py-2 bg-neutral-900 border border-white/10 rounded-lg text-xs text-white focus:outline-none focus:border-white font-mono"
+            aria-label="Filter outreach by status"
+          >
+            <option value="all">All statuses</option>
+            <option value="draft">Draft</option>
+            <option value="approved">Approved</option>
+            <option value="sending">Sending</option>
+            <option value="sent">Sent</option>
+            <option value="failed">Failed</option>
+          </select>
+          <input
+            type="text"
+            value={draftSearch}
+            onChange={(e) => setDraftSearch(e.target.value)}
+            placeholder="Filter outreach..."
+            className="flex-1 px-3 py-2 bg-neutral-900 border border-white/10 rounded-lg text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-white font-sans"
+          />
+          <button
+            type="button"
+            onClick={toggleFilteredDrafts}
+            disabled={filteredSelectableDraftIds.length === 0}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-[11px] font-mono text-neutral-300 hover:text-white hover:bg-white/5 disabled:opacity-40"
+          >
+            {allFilteredDraftsSelected ? (
+              <CheckSquare className="w-3.5 h-3.5" />
+            ) : (
+              <Square className="w-3.5 h-3.5" />
+            )}
+            {allFilteredDraftsSelected ? "Clear filtered" : "Select filtered"}
+          </button>
+        </div>
+
+        {filteredDrafts.length === 0 ? (
           <div className="p-12 rounded-2xl border border-dashed border-white/15 bg-neutral-950 flex flex-col items-center justify-center gap-3 text-center">
             <Mail className="w-8 h-8 text-neutral-500" />
             <p className="text-sm text-neutral-300 font-semibold">
-              No outreach drafts yet
+              {drafts.length === 0 ? "No outreach drafts yet" : "No outreach matches"}
             </p>
             <p className="text-xs font-mono text-neutral-500 max-w-md">
-              Select leads above and generate drafts. Nothing is sent until you approve it.
+              {drafts.length === 0
+                ? "Select leads above and generate drafts. Nothing is sent until you approve it."
+                : "Try a different status or search term."}
             </p>
           </div>
         ) : (
           <div className="space-y-3">
-            {drafts.map((d) => {
+            {filteredDrafts.map((d) => {
               const isSel = selectedDrafts.has(d._id);
               const canSelect = d.status !== "sent" && d.status !== "sending";
               const isEditing = editingId === d._id;
